@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.2](https://github.com/apostololeg/MYGH/compare/v1.0.1...v1.0.2) (2026-08-13)
+
+
+### Bug Fixes
+
+* webpack - Resolve UI deps from MYGH node_modules ([7aa43ce](https://github.com/apostololeg/MYGH/commit/7aa43ce10b267082cb23ae2d18ca0299292b6244))
+
 ### [1.0.1](https://github.com/apostololeg/MYGH/compare/v1.0.0...v1.0.1) (2026-08-13)
 
 

@@ -1,18 +1,40 @@
-import React from 'react';
+import React from "react";
+import { Container } from "@homecode/ui";
 
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import { useAuth } from './stores/auth';
+import LoadingState from "./components/LoadingState";
+import Dashboard from "./pages/Dashboard";
+import Home from "./pages/Home";
+import Settings from "./pages/Settings";
+import { useAuth } from "./stores/auth";
+import { usePath } from "./utils/router";
+
+function AuthenticatedApp() {
+  const path = usePath();
+
+  if (path === "/settings") {
+    return <Settings />;
+  }
+
+  return <Dashboard />;
+}
 
 function App() {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div>Loading...</div>;
+    return (
+      <Container
+        className="hero"
+        vertical
+        alignItemsCenter
+        justifyContentCenter
+      >
+        <LoadingState>Loading...</LoadingState>
+      </Container>
+    );
   }
 
-  return user ? <Dashboard /> : <Home />;
+  return user ? <AuthenticatedApp /> : <Home />;
 }
 
 export default App;
-

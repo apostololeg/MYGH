@@ -27,10 +27,14 @@
       }
     ],
     "paths": {
-      "*": ["*"]
+      "*": ["*"],
+      "@homecode/ui": ["../../ui/src/index.ts"]
     }
   },
-  "include": ["client/src", "client/src/webpack.config.js", "client/src/declarations.d.ts"],
+  "include": [
+    "client/src",
+    "client/src/webpack.config.js",
+    "client/src/declarations.d.ts"
+  ],
   "exclude": ["node_modules", "client/build"]
 }
-

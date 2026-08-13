@@ -1,0 +1,145 @@
+name: Deploy
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout MYGH
+        uses: actions/checkout@v4
+        with:
+          path: MYGH
+
+      - name: Checkout UI (file:../ui)
+        uses: actions/checkout@v4
+        with:
+          repository: homecodeorg/ui
+          path: ui
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "yarn"
+          cache-dependency-path: MYGH/yarn.lock
+
+      - name: Install dependencies
+        working-directory: MYGH
+        run: yarn install --frozen-lockfile
+
+      - name: Build
+        working-directory: MYGH
+        env:
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+        run: yarn build
+
+      - name: Package source
+        working-directory: MYGH
+        run: |
+          tar -czf "${{ github.workspace }}/deploy.tar.gz" \
+            client/build server config package.json yarn.lock \
+            .github/systemd/mygh.service
+
+      - name: Upload to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ vars.VPS_HOST }}
+          username: ${{ vars.VPS_USER }}
+          port: ${{ vars.VPS_PORT || 22 }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: deploy.tar.gz
+          target: /tmp
+
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH }}
+          DEPLOY_USER: ${{ vars.VPS_USER }}
+          APP_PORT: ${{ vars.PORT }}
+          NODE_ENV: ${{ vars.NODE_ENV }}
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          GH_WEBHOOK_SECRET: ${{ secrets.GH_WEBHOOK_SECRET }}
+          GH_CLIENT_ID: ${{ secrets.GH_CLIENT_ID }}
+          GH_CLIENT_SECRET: ${{ secrets.GH_CLIENT_SECRET }}
+        with:
+          host: ${{ vars.VPS_HOST }}
+          username: ${{ vars.VPS_USER }}
+          port: ${{ vars.VPS_PORT || 22 }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_PATH,DEPLOY_USER,APP_PORT,NODE_ENV,FRONTEND_URL,BACKEND_URL,VAPID_PUBLIC_KEY,VAPID_SUBJECT,VAPID_PRIVATE_KEY,SESSION_SECRET,GH_WEBHOOK_SECRET,GH_CLIENT_ID,GH_CLIENT_SECRET
+          script: |
+            set -e
+            mkdir -p "$DEPLOY_PATH"
+            tar -xzf /tmp/deploy.tar.gz -C "$DEPLOY_PATH"
+            rm /tmp/deploy.tar.gz
+            cd "$DEPLOY_PATH"
+
+            umask 077
+            cat > .env <<EOF
+            GITHUB_CLIENT_ID=${GH_CLIENT_ID}
+            GITHUB_CLIENT_SECRET=${GH_CLIENT_SECRET}
+            GITHUB_WEBHOOK_SECRET=${GH_WEBHOOK_SECRET}
+            VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
+            VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+            VAPID_SUBJECT=${VAPID_SUBJECT}
+            PORT=${APP_PORT}
+            NODE_ENV=${NODE_ENV}
+            SESSION_SECRET=${SESSION_SECRET}
+            FRONTEND_URL=${FRONTEND_URL}
+            BACKEND_URL=${BACKEND_URL}
+            EOF
+
+            export NVM_DIR="$HOME/.nvm"
+
+            load_nvm() {
+              if [ -s "$NVM_DIR/nvm.sh" ]; then
+                . "$NVM_DIR/nvm.sh"
+                return 0
+              fi
+              for dir in /root/.nvm /usr/local/nvm /home/ci/.nvm; do
+                if [ -s "$dir/nvm.sh" ]; then
+                  export NVM_DIR="$dir"
+                  . "$dir/nvm.sh"
+                  return 0
+                fi
+              done
+              return 1
+            }
+
+            if ! load_nvm; then
+              echo "ERROR: nvm not found."
+              exit 1
+            fi
+
+            nvm install 20
+            nvm use 20
+
+            if ! command -v yarn >/dev/null 2>&1; then
+              if command -v corepack >/dev/null 2>&1; then
+                corepack enable
+              fi
+              if ! command -v yarn >/dev/null 2>&1; then
+                npm install -g yarn
+              fi
+            fi
+
+            # @homecode/ui is file:../ui (client build only); strip so production install works
+            node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); delete p.dependencies["@homecode/ui"]; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");'
+
+            yarn install --production --ignore-scripts
+
+            sed -e "s|{{VPS_DEPLOY_PATH}}|$DEPLOY_PATH|g" -e "s|{{VPS_USER}}|$DEPLOY_USER|g" \
+              .github/systemd/mygh.service | sudo tee /etc/systemd/system/mygh.service > /dev/null
+            sudo systemctl daemon-reload
+            sudo systemctl enable mygh
+            sudo systemctl restart mygh

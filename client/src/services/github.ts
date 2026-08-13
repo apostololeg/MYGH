@@ -1,3 +1,11 @@
+export interface LatestRun {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  updatedAt: string;
+  htmlUrl: string;
+}
+
 export interface Repo {
   id: number;
   name: string;
@@ -8,6 +16,19 @@ export interface Repo {
   };
   private: boolean;
   updated_at: string;
+  latestRun: LatestRun | null;
+}
+
+export interface Org {
+  login: string;
+  avatar_url: string;
+}
+
+export interface OrgsResponse {
+  orgs: Org[];
+  scopes: string;
+  hasOrgScope: boolean;
+  orgAccessError?: string;
 }
 
 export interface Workflow {
@@ -22,27 +43,63 @@ export interface Workflow {
 export interface WorkflowRun {
   id: number;
   name: string;
+  display_title?: string;
   status: string;
   conclusion: string | null;
-  workflow_id: number;
   html_url: string;
+  repo: string;
   created_at: string;
   updated_at: string;
+  run_started_at?: string;
+  head_branch?: string;
 }
 
-export async function fetchRepos(): Promise<Repo[]> {
-  const response = await fetch('/api/github/repos');
+function ownersQuery(owners: string[]) {
+  const params = new URLSearchParams();
+  params.set("owners", owners.join(","));
+  return `?${params.toString()}`;
+}
+
+export async function fetchOrgs(): Promise<OrgsResponse> {
+  const response = await fetch("/api/github/orgs");
   if (!response.ok) {
-    throw new Error('Failed to fetch repositories');
+    throw new Error("Failed to fetch organizations");
+  }
+  return response.json();
+}
+
+export async function fetchRepos(owners: string[]): Promise<Repo[]> {
+  const response = await fetch(`/api/github/repos${ownersQuery(owners)}`);
+  if (!response.ok) {
+    throw new Error("Failed to fetch repositories");
   }
   const { repos } = await response.json();
   return repos;
 }
 
-export async function fetchWorkflows(owner: string, repo: string): Promise<Workflow[]> {
+export async function fetchLatestRuns(opts?: {
+  since?: string;
+  before?: string;
+}): Promise<WorkflowRun[]> {
+  const params = new URLSearchParams();
+  if (opts?.since) params.set("since", opts.since);
+  if (opts?.before) params.set("before", opts.before);
+  const query = params.toString();
+  const response = await fetch(`/api/github/runs${query ? `?${query}` : ""}`);
+  if (!response.ok) {
+    throw new Error("Failed to fetch workflow runs");
+  }
+  const { runs } = await response.json();
+  return runs;
+}
+
+export async function fetchWorkflows(
+  owner: string,
+  repo: string,
+): Promise<Workflow[]> {
   const response = await fetch(`/api/github/repos/${owner}/${repo}/workflows`);
   if (!response.ok) {
-    throw new Error('Failed to fetch workflows');
+    throw new Error("Failed to fetch workflows");
   }
   const { workflows } = await response.json();
   return workflows;
@@ -55,15 +112,14 @@ export async function fetchWorkflowRuns(
 ): Promise<WorkflowRun[]> {
   const params = new URLSearchParams();
   if (workflowId) {
-    params.append('workflow_id', workflowId.toString());
+    params.append("workflow_id", workflowId.toString());
   }
   const response = await fetch(
     `/api/github/repos/${owner}/${repo}/runs?${params.toString()}`,
   );
   if (!response.ok) {
-    throw new Error('Failed to fetch workflow runs');
+    throw new Error("Failed to fetch workflow runs");
   }
   const { runs } = await response.json();
   return runs;
 }
-

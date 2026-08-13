@@ -1,55 +1,92 @@
-import express from 'express';
+import express from "express";
+
+import {
+  createGithubClient,
+  fetchLatestRuns,
+  listReposWithLatestRuns,
+  listUserOrgs,
+  parseOwners,
+} from "../services/githubClient.js";
+import { getSubscriptions } from "../services/subscriptionService.js";
 
 const router = express.Router();
 
 router.use((req, res, next) => {
   if (!req.session.user) {
-    return res.status(401).json({ error: 'Not authenticated' });
+    return res.status(401).json({ error: "Not authenticated" });
   }
   next();
 });
 
-router.get('/repos', async (req, res) => {
+router.get("/orgs", async (req, res) => {
   try {
-    const octokit = (await import('@octokit/rest')).default;
-    const github = new octokit.Octokit({ auth: req.session.user.token });
-
-    const { data: repos } = await github.rest.repos.listForAuthenticatedUser({
-      sort: 'updated',
-      per_page: 100,
-    });
-
-    res.json({ repos });
+    const github = createGithubClient(req.session.user.token);
+    const result = await listUserOrgs(github);
+    res.json(result);
   } catch (error) {
-    console.error('GitHub API error:', error);
-    res.status(500).json({ error: 'Failed to fetch repositories' });
+    console.error("GitHub API error:", error.message);
+    res.status(500).json({ error: "Failed to fetch organizations" });
   }
 });
 
-router.get('/repos/:owner/:repo/workflows', async (req, res) => {
+router.get("/repos", async (req, res) => {
+  try {
+    const github = createGithubClient(req.session.user.token);
+    const owners = parseOwners(req.query.owners, req.session.user.login);
+    const repos = await listReposWithLatestRuns(
+      github,
+      req.session.user.login,
+      owners,
+    );
+    res.json({ repos });
+  } catch (error) {
+    console.error("GitHub API error:", error.message);
+    res.status(500).json({ error: "Failed to fetch repositories" });
+  }
+});
+
+router.get("/runs", async (req, res) => {
+  try {
+    const github = createGithubClient(req.session.user.token);
+    const since =
+      typeof req.query.since === "string" ? req.query.since : undefined;
+    const before =
+      typeof req.query.before === "string" ? req.query.before : undefined;
+    const runs = await fetchLatestRuns(
+      github,
+      req.session.user.id,
+      getSubscriptions(req.session.user.id),
+      { since, before },
+    );
+    res.json({ runs });
+  } catch (error) {
+    console.error("GitHub API error:", error.message);
+    res.status(500).json({ error: "Failed to fetch workflow runs" });
+  }
+});
+
+router.get("/repos/:owner/:repo/workflows", async (req, res) => {
   try {
     const { owner, repo } = req.params;
-    const octokit = (await import('@octokit/rest')).default;
-    const github = new octokit.Octokit({ auth: req.session.user.token });
+    const github = createGithubClient(req.session.user.token);
 
-    const { data: workflows } = await github.rest.actions.listWorkflowsForRepo({
+    const { data: workflows } = await github.rest.actions.listRepoWorkflows({
       owner,
       repo,
     });
 
     res.json({ workflows: workflows.workflows });
   } catch (error) {
-    console.error('GitHub API error:', error);
-    res.status(500).json({ error: 'Failed to fetch workflows' });
+    console.error("GitHub API error:", error.message);
+    res.status(500).json({ error: "Failed to fetch workflows" });
   }
 });
 
-router.get('/repos/:owner/:repo/runs', async (req, res) => {
+router.get("/repos/:owner/:repo/runs", async (req, res) => {
   try {
     const { owner, repo } = req.params;
     const { workflow_id } = req.query;
-    const octokit = (await import('@octokit/rest')).default;
-    const github = new octokit.Octokit({ auth: req.session.user.token });
+    const github = createGithubClient(req.session.user.token);
 
     const params = {
       owner,
@@ -57,18 +94,18 @@ router.get('/repos/:owner/:repo/runs', async (req, res) => {
       per_page: 20,
     };
 
-    if (workflow_id) {
-      params.workflow_id = parseInt(workflow_id);
-    }
-
-    const { data } = await github.rest.actions.listWorkflowRunsForRepo(params);
+    const { data } = workflow_id
+      ? await github.rest.actions.listWorkflowRuns({
+          ...params,
+          workflow_id: parseInt(workflow_id, 10),
+        })
+      : await github.rest.actions.listWorkflowRunsForRepo(params);
 
     res.json({ runs: data.workflow_runs });
   } catch (error) {
-    console.error('GitHub API error:', error);
-    res.status(500).json({ error: 'Failed to fetch workflow runs' });
+    console.error("GitHub API error:", error.message);
+    res.status(500).json({ error: "Failed to fetch workflow runs" });
   }
 });
 
 export default router;
-

@@ -46,6 +46,7 @@ SESSION_SECRET=your-random-secret-string
 ### 3. GitHub OAuth App Setup
 
 **Quick Setup:**
+
 1. Go to: https://github.com/settings/applications/new
 2. Fill in:
    - **Application name**: `MYGH - GitHub Actions Monitor`
@@ -67,11 +68,21 @@ Copy the public and private keys to `.env`
 
 ### 5. GitHub Webhook Setup
 
-1. Go to your repository Settings → Webhooks
-2. Add webhook with URL: `https://your-domain.com/api/webhooks/github`
-3. Set content type to `application/json`
-4. Select "Let me select individual events" → Choose "Workflow runs"
-5. Copy the webhook secret to `.env`
+**Important:** Webhooks must be configured on **each repository** you want to monitor (not on the MYGH repo).
+
+For each repository you want to receive notifications from:
+
+1. Go to the repository you want to monitor → Settings → Webhooks
+2. Click "Add webhook"
+3. Configure:
+   - **Payload URL**: `http://localhost:3014/api/webhooks/github` (or `https://your-domain.com/api/webhooks/github` for production)
+   - **Content type**: `application/json`
+   - **Secret**: Generate a random secret (or use the same secret for all repos)
+   - **Events**: Select "Let me select individual events" → Check "Workflow runs"
+4. Click "Add webhook"
+5. Copy the webhook secret to `.env` as `GITHUB_WEBHOOK_SECRET`
+
+**Note:** You'll need to set up a webhook for each repository you subscribe to. For local development, use a tool like [ngrok](https://ngrok.com/) to expose your local server to the internet.
 
 ### 6. Run Development Server
 
@@ -131,4 +142,3 @@ yarn start
 ## License
 
 MIT
-

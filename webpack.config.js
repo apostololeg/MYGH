@@ -1,34 +1,43 @@
-import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin';
-import { CleanWebpackPlugin } from 'clean-webpack-plugin';
-import CopyWebpackPlugin from 'copy-webpack-plugin';
-import dotenv from 'dotenv';
-import HtmlWebpackPlugin from 'html-webpack-plugin';
-import { createRequire } from 'module';
-import { fileURLToPath } from 'url';
-import webpack from 'webpack';
+import ReactRefreshWebpackPlugin from "@pmmmwh/react-refresh-webpack-plugin";
+import { CleanWebpackPlugin } from "clean-webpack-plugin";
+import CopyWebpackPlugin from "copy-webpack-plugin";
+import dotenv from "dotenv";
+import HtmlWebpackPlugin from "html-webpack-plugin";
+import { createRequire } from "module";
+import webpack from "webpack";
 
-import paths from './config/paths.js';
+import path from "path";
 
-const env = dotenv.config().parsed;
+import paths from "./config/paths.js";
+
+dotenv.config();
 const require = createRequire(import.meta.url);
+const uiSrc = path.resolve(paths.root, "../ui/src");
 
 export default (_env, argv) => {
-  const isDev = argv.mode === 'development';
+  const isDev = argv.mode === "development";
   const config = {
     entry: `${paths.src}/main.tsx`,
     output: {
       path: paths.build,
-      publicPath: '/',
-      globalObject: 'self',
+      publicPath: "/",
+      globalObject: "self",
     },
 
     resolve: {
-      modules: [paths.src, 'node_modules'],
-      extensions: ['.js', '.jsx', '.ts', '.tsx', '.styl'],
+      modules: [paths.src, "node_modules"],
+      extensions: [".js", ".jsx", ".ts", ".tsx", ".styl"],
+      alias: {
+        "@homecode/ui$": `${uiSrc}/index.ts`,
+        uilib: uiSrc,
+        theme: `${uiSrc}/theme.styl`,
+        react: `${paths.modules}/react`,
+        "react-dom": `${paths.modules}/react-dom`,
+      },
     },
 
     optimization: {
-      moduleIds: 'named',
+      moduleIds: "named",
       minimize: !isDev,
     },
 
@@ -44,20 +53,31 @@ export default (_env, argv) => {
           test: /\.(j|t)sx?$/,
           use: [
             {
-              loader: require.resolve('babel-loader'),
+              loader: require.resolve("babel-loader"),
               options: {
+                presets: [
+                  [
+                    require.resolve("@babel/preset-env"),
+                    { targets: "defaults" },
+                  ],
+                  [
+                    require.resolve("@babel/preset-react"),
+                    { runtime: "automatic" },
+                  ],
+                  require.resolve("@babel/preset-typescript"),
+                ],
                 plugins: [
-                  isDev && require.resolve('react-refresh/babel'),
+                  isDev && require.resolve("react-refresh/babel"),
                 ].filter(Boolean),
               },
             },
           ],
-          include: [paths.src],
+          include: [paths.src, uiSrc],
         },
 
         {
           test: /\.css$/,
-          use: ['style-loader', 'css-loader'],
+          use: ["style-loader", "css-loader"],
         },
         {
           test: /\.styl$/,
@@ -65,16 +85,16 @@ export default (_env, argv) => {
             {
               resourceQuery: /global/,
               use: [
-                'style-loader',
-                'css-loader',
+                "style-loader",
+                "css-loader",
                 {
-                  loader: 'postcss-loader',
+                  loader: "postcss-loader",
                   options: {
                     postcssOptions: {
-                      ident: 'postcss',
+                      ident: "postcss",
                       plugins: [
                         [
-                          'postcss-preset-env',
+                          "postcss-preset-env",
                           { stage: 3, autoprefixer: true },
                         ],
                       ],
@@ -82,7 +102,7 @@ export default (_env, argv) => {
                   },
                 },
                 {
-                  loader: 'stylus-loader',
+                  loader: "stylus-loader",
                   options: {
                     stylusOptions: {
                       resolveURL: true,
@@ -93,23 +113,23 @@ export default (_env, argv) => {
             },
             {
               use: [
-                'style-loader',
+                "style-loader",
                 {
-                  loader: 'css-loader',
+                  loader: "css-loader",
                   options: {
                     modules: {
-                      localIdentName: '[name]__[local]___[hash:base64:5]',
+                      localIdentName: "[name]__[local]___[hash:base64:5]",
                     },
                   },
                 },
                 {
-                  loader: 'postcss-loader',
+                  loader: "postcss-loader",
                   options: {
                     postcssOptions: {
-                      ident: 'postcss',
+                      ident: "postcss",
                       plugins: [
                         [
-                          'postcss-preset-env',
+                          "postcss-preset-env",
                           { stage: 3, autoprefixer: true },
                         ],
                       ],
@@ -117,7 +137,7 @@ export default (_env, argv) => {
                   },
                 },
                 {
-                  loader: 'stylus-loader',
+                  loader: "stylus-loader",
                   options: {
                     stylusOptions: {
                       resolveURL: true,
@@ -129,27 +149,45 @@ export default (_env, argv) => {
           ],
         },
         {
-          test: /\.(woff|woff2|eot|ttf|png|jpg|svg)$/,
-          type: 'asset/resource',
+          test: /\.svg$/,
+          include: uiSrc,
+          use: [
+            {
+              loader: require.resolve("@svgr/webpack", {
+                paths: [path.resolve(paths.root, "../ui")],
+              }),
+              options: {
+                icon: true,
+                exportType: "default",
+              },
+            },
+          ],
+        },
+        {
+          test: /\.(woff|woff2|eot|ttf|png|jpg)$/,
+          type: "asset/resource",
         },
       ],
     },
 
     plugins: [
-      new CleanWebpackPlugin({ verbose: true }),
+      !isDev && new CleanWebpackPlugin({ verbose: true }),
 
       new webpack.ProvidePlugin({
-        React: 'react',
+        React: "react",
       }),
 
       new webpack.DefinePlugin({
-        'process.env.VAPID_PUBLIC_KEY': JSON.stringify(
-          process.env.VAPID_PUBLIC_KEY || '',
+        "process.env.VAPID_PUBLIC_KEY": JSON.stringify(
+          process.env.VAPID_PUBLIC_KEY || "",
+        ),
+        "process.env.DEV_API_HOST": JSON.stringify(
+          isDev ? "localhost:3014" : "",
         ),
       }),
 
       new HtmlWebpackPlugin({
-        filename: 'index.html',
+        filename: "index.html",
         template: `${paths.src}/../index.html`,
         minify: !isDev
           ? {
@@ -170,8 +208,8 @@ export default (_env, argv) => {
       new CopyWebpackPlugin({
         patterns: [
           {
-            from: `${paths.root}/client/common.css`,
-            to: `${paths.build}/common.css`,
+            from: `${paths.root}/client/logo.png`,
+            to: `${paths.build}/logo.png`,
           },
           {
             from: `${paths.src}/sw.js`,
@@ -193,21 +231,39 @@ export default (_env, argv) => {
 
   if (isDev) {
     Object.assign(config, {
-      devtool: 'source-map',
+      devtool: "source-map",
       devServer: {
         hot: true,
         port: 5173,
         historyApiFallback: true,
         proxy: {
-          '/api': {
+          "/api": {
             secure: false,
             changeOrigin: true,
-            logLevel: 'debug',
-            target: 'http://localhost:3014',
+            target: "http://localhost:3014",
+          },
+          "/ws": {
+            secure: false,
+            changeOrigin: true,
+            target: "http://localhost:3014",
+            ws: true,
+            onProxyReqWs: (proxyReq, req) => {
+              if (req.headers.cookie) {
+                proxyReq.setHeader("cookie", req.headers.cookie);
+              }
+            },
           },
         },
         client: {
           overlay: false,
+          webSocketURL: {
+            pathname: "/webpack-hmr",
+          },
+        },
+        webSocketServer: {
+          options: {
+            path: "/webpack-hmr",
+          },
         },
       },
     });
@@ -215,4 +271,3 @@ export default (_env, argv) => {
 
   return config;
 };
-

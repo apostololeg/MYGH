@@ -1,61 +1,110 @@
-import React, { useEffect } from 'react';
-import { useAuth } from '../stores/auth';
-import { useSubscriptions } from '../stores/subscriptions';
-import { websocketService } from '../services/websocket';
-import { pushNotificationService } from '../services/pushNotifications';
-import RepoList from '../components/RepoList/RepoList';
-import SubscriptionList from '../components/SubscriptionList/SubscriptionList';
+import React, { useEffect, useMemo } from "react";
+import { Button, Scroll } from "@homecode/ui";
+
+import AppHeader from "../components/AppHeader";
+import RepoList from "../components/RepoList/RepoList";
+import RunsFeed, { useRunsRefresh } from "../components/RunsFeed/RunsFeed";
+import { pushNotificationService } from "../services/pushNotifications";
+import { websocketService } from "../services/websocket";
+import { useAuth } from "../stores/auth";
+import { selectedOwners, useOrgFilter } from "../stores/orgFilter";
+import { useReposRefresh } from "../stores/repos";
+import { useSubscriptions } from "../stores/subscriptions";
+import { usePath } from "../utils/router";
+
+function PanelScroll({ children }: { children: React.ReactNode }) {
+  return (
+    <Scroll
+      y
+      autoHide
+      fadeSize="m"
+      className="dashboard-tab-scroll"
+      innerClassName="dashboard-tab-scroll-inner"
+    >
+      {children}
+    </Scroll>
+  );
+}
+
+function DashboardPanel() {
+  const path = usePath();
+
+  if (path === "/repositories") {
+    return (
+      <PanelScroll>
+        <RepoList />
+      </PanelScroll>
+    );
+  }
+
+  return (
+    <PanelScroll>
+      <RunsFeed />
+    </PanelScroll>
+  );
+}
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
-  const { subscriptions, refresh } = useSubscriptions();
+  const path = usePath();
+  const { user } = useAuth();
+  const { personal, orgs } = useOrgFilter();
+  const owners = useMemo(
+    () => selectedOwners(user?.login || ""),
+    [user?.login, personal, orgs],
+  );
+  const { refresh } = useSubscriptions();
+  const { refresh: refreshRuns, loading: runsLoading } = useRunsRefresh();
+  const { refresh: refreshRepos, loading: reposLoading } = useReposRefresh();
+  const onRepositories = path === "/repositories";
+  const refreshLoading = onRepositories ? reposLoading : runsLoading;
+
+  function handleRefresh() {
+    if (onRepositories) {
+      refreshRepos(owners);
+      return;
+    }
+    refreshRuns();
+  }
 
   useEffect(() => {
     websocketService.connect();
     pushNotificationService.initialize();
 
-    websocketService.on('workflow_run', (message) => {
-      console.log('Workflow update:', message);
+    const onWorkflowRun = (message: { type: string }) => {
+      console.log("Workflow update:", message);
       refresh();
-    });
+    };
+    websocketService.on("workflow_run", onWorkflowRun);
 
     return () => {
+      websocketService.off("workflow_run", onWorkflowRun);
       websocketService.disconnect();
     };
   }, [refresh]);
 
   return (
-    <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
-      <header
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '30px',
-          paddingBottom: '20px',
-          borderBottom: '1px solid #ddd',
-        }}
-      >
-        <div>
-          <h1>GitHub Actions Monitor</h1>
-          <p style={{ color: '#666', marginTop: '5px' }}>
-            Welcome, {user?.login}
-          </p>
-        </div>
-        <button onClick={logout}>Logout</button>
-      </header>
+    <div className="dashboard">
+      <AppHeader
+        extra={
+          <Button
+            type="button"
+            size="s"
+            round
+            className="dashboard-refresh"
+            onClick={handleRefresh}
+            loading={refreshLoading}
+            disabled={refreshLoading}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        <div>
-          <h2>Repositories</h2>
-          <RepoList />
+      <main className="page">
+        <div className="dashboard-tabs">
+          <DashboardPanel />
         </div>
-        <div>
-          <h2>Subscriptions ({subscriptions.length})</h2>
-          <SubscriptionList />
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
-

@@ -1,30 +1,27 @@
-import React from 'react';
-import { useAuth } from '../stores/auth';
+import React from "react";
+import { Button, Container, Icon } from "@homecode/ui";
+
+import { useAuth } from "../stores/auth";
 
 export default function Home() {
   const { login } = useAuth();
 
   return (
-    <div style={{ padding: '40px', textAlign: 'center' }}>
-      <h1>GitHub Actions Monitor</h1>
-      <p style={{ margin: '20px 0', fontSize: '18px' }}>
-        Monitor your GitHub Actions builds and receive real-time notifications
+    <Container className="hero" vertical alignItemsCenter justifyContentCenter>
+      <img className="hero-logo" src="/logo.png" alt="MYGH logo" />
+      <h1 className="hero-title">GitHub Actions Monitor</h1>
+      <p className="hero-subtitle">
+        Sign in to see the latest GitHub Actions runs across your repositories
       </p>
-      <button
+      <Button
+        variant="primary"
+        size="l"
+        round
         onClick={login}
-        style={{
-          padding: '12px 24px',
-          fontSize: '16px',
-          backgroundColor: '#24292e',
-          color: 'white',
-          border: 'none',
-          borderRadius: '6px',
-          cursor: 'pointer',
-        }}
+        prefixElem={<Icon type="github" />}
       >
         Sign in with GitHub
-      </button>
-    </div>
+      </Button>
+    </Container>
   );
 }
-

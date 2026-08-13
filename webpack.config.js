@@ -153,9 +153,7 @@ export default (_env, argv) => {
           include: uiSrc,
           use: [
             {
-              loader: require.resolve("@svgr/webpack", {
-                paths: [path.resolve(paths.root, "../ui")],
-              }),
+              loader: require.resolve("@svgr/webpack"),
               options: {
                 icon: true,
                 exportType: "default",

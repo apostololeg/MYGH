@@ -6,6 +6,9 @@ import express from "express";
 
 const router = express.Router();
 const OAUTH_SCOPES = "repo,read:user,read:org";
+const backendUrl =
+  process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3014}`;
+const oauthRedirectUrl = `${backendUrl}/api/auth/github`;
 
 const auth = createOAuthAppAuth({
   clientId: process.env.GITHUB_CLIENT_ID,
@@ -19,13 +22,11 @@ router.get("/github", async (req, res) => {
     const oauthState = randomBytes(16).toString("hex");
     req.session.oauthState = oauthState;
 
-    const backendUrl =
-      process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3014}`;
     const params = new URLSearchParams({
       client_id: process.env.GITHUB_CLIENT_ID,
       scope: OAUTH_SCOPES,
       state: oauthState,
-      redirect_uri: `${backendUrl}/api/auth/github`,
+      redirect_uri: oauthRedirectUrl,
     });
 
     return req.session.save((err) => {
@@ -47,6 +48,7 @@ router.get("/github", async (req, res) => {
     const { token } = await auth({
       type: "oauth-user",
       code: code.toString(),
+      redirectUrl: oauthRedirectUrl,
     });
 
     const github = new Octokit({ auth: token });

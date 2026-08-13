@@ -8,7 +8,11 @@
     "dev:server": "node server/server.js",
     "dev:client": "webpack serve --mode development",
     "build": "webpack --mode production",
-    "start": "node server/server.js"
+    "start": "node server/server.js",
+    "release": "standard-version",
+    "release:patch": "standard-version --release-as patch",
+    "release:minor": "standard-version --release-as minor",
+    "release:major": "standard-version --release-as major"
   },
   "dependencies": {
     "@homecode/ui": "file:../ui",
@@ -21,6 +25,7 @@
     "express-session": "^1.18.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "standard-version": "^9.5.0",
     "uuid": "^9.0.1",
     "web-push": "^3.6.7",
     "ws": "^8.16.0"

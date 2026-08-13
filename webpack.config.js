@@ -25,7 +25,7 @@ export default (_env, argv) => {
     },
 
     resolve: {
-      modules: [paths.src, "node_modules"],
+      modules: [paths.src, paths.modules, "node_modules"],
       extensions: [".js", ".jsx", ".ts", ".tsx", ".styl"],
       alias: {
         "@homecode/ui$": `${uiSrc}/index.ts`,

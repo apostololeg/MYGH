@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.7](https://github.com/apostololeg/MYGH/compare/v1.0.6...v1.0.7) (2026-08-14)
+
+
+### Features
+
+* Analytics - Add stats SDK and report core actions ([a590707](https://github.com/apostololeg/MYGH/commit/a5907076dcd3b2bab38f46b5f430481edc62cf80))
+
 ### [1.0.6](https://github.com/apostololeg/MYGH/compare/v1.0.5...v1.0.6) (2026-08-14)
 
 

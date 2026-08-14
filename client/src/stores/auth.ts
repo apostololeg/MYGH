@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 interface User {
   id: number;
@@ -12,7 +12,10 @@ interface AuthState {
   loading: boolean;
 }
 
-export function useAuth(): AuthState & { login: () => void; logout: () => Promise<void> } {
+export function useAuth(): AuthState & {
+  login: () => void;
+  logout: () => Promise<void>;
+} {
   const [state, setState] = useState<AuthState>({
     user: null,
     loading: true,
@@ -24,7 +27,7 @@ export function useAuth(): AuthState & { login: () => void; logout: () => Promis
 
   async function checkAuth() {
     try {
-      const response = await fetch('/api/auth/me');
+      const response = await fetch("/api/auth/me");
       if (response.ok) {
         const { user } = await response.json();
         setState({ user, loading: false });
@@ -32,22 +35,24 @@ export function useAuth(): AuthState & { login: () => void; logout: () => Promis
         setState({ user: null, loading: false });
       }
     } catch (error) {
-      console.error('Auth check failed:', error);
+      console.error("Auth check failed:", error);
       setState({ user: null, loading: false });
     }
   }
 
   function login() {
-    window.location.href = '/api/auth/github';
+    window.statsSDK?.report("github_login");
+    window.location.href = "/api/auth/github";
   }
 
   async function logout() {
+    window.statsSDK?.report("github_logout");
     try {
-      await fetch('/api/auth/logout');
+      await fetch("/api/auth/logout");
       setState({ user: null, loading: false });
-      window.location.href = '/';
+      window.location.href = "/";
     } catch (error) {
-      console.error('Logout failed:', error);
+      console.error("Logout failed:", error);
     }
   }
 
@@ -57,4 +62,3 @@ export function useAuth(): AuthState & { login: () => void; logout: () => Promis
     logout,
   };
 }
-

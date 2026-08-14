@@ -55,10 +55,12 @@ export function useOrgFilter() {
   }, []);
 
   const setPersonal = useCallback((personal: boolean) => {
+    window.statsSDK?.report("org_filter_personal");
     persist({ ...state, personal });
   }, []);
 
   const toggleOrg = useCallback((login: string) => {
+    window.statsSDK?.report("org_filter_org");
     const has = state.orgs.includes(login);
     persist({
       ...state,

@@ -80,7 +80,10 @@ export default function OrgPicker() {
             round
             variant="primary"
             type="button"
-            onClick={login}
+            onClick={() => {
+              window.statsSDK?.report("github_reauth");
+              login();
+            }}
           >
             Re-authorize GitHub
           </Button>

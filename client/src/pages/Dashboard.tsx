@@ -62,6 +62,7 @@ export default function Dashboard() {
   const refreshLoading = onRepositories ? reposLoading : runsLoading;
 
   function handleRefresh() {
+    window.statsSDK?.report("runs_refresh");
     if (onRepositories) {
       refreshRepos(owners);
       return;

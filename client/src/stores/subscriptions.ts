@@ -112,6 +112,9 @@ export function useSubscriptions() {
       workflowId?: number,
       workflowName?: string,
     ) => {
+      window.statsSDK?.report(
+        workflowId ? "workflow_subscribe" : "repo_subscribe",
+      );
       const id = subscriptionId(owner, repo, workflowId);
       const optimistic: Subscription = {
         id,
@@ -186,6 +189,7 @@ export function useSubscriptions() {
       workflow: WorkflowRef,
       allWorkflows: WorkflowRef[],
     ) => {
+      window.statsSDK?.report("workflow_unsubscribe");
       const specificId = subscriptionId(owner, repo, workflow.id);
       const repoLevelId = subscriptionId(owner, repo);
       const others = allWorkflows.filter((w) => w.id !== workflow.id);

@@ -185,6 +185,7 @@ function RunCard({ run }: { run: WorkflowRun }) {
       href={run.html_url}
       paddingSize="s"
       className={cn(shared.appCard, S.runCard)}
+      onClick={() => window.statsSDK?.report("run_open")}
     >
       <div className={S.runCardTop}>
         <span className={S.runRepo}>{run.repo}</span>
@@ -279,6 +280,7 @@ export default function RunsFeed() {
     (Boolean(nextHiddenGroup) || (runs.length > 0 && !exhausted));
 
   const loadMore = async () => {
+    window.statsSDK?.report("runs_load_more");
     if (nextHiddenGroup) {
       setVisibleDayLimit(nextHiddenGroup.days);
       return;

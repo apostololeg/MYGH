@@ -6,10 +6,93 @@
     <meta name="theme-color" content="#1a1a1a" />
     <meta
       name="description"
-      content="MYGH — monitor GitHub Actions runs across your repositories in real time"
+      content="MYGH is a GitHub Actions monitor. Watch CI runs across personal and organization repos, subscribe to workflows, and get real-time and push notifications."
     />
-    <title>MYGH - GitHub Actions Monitor</title>
+    <meta name="robots" content="index, follow" />
+    <title>MYGH — GitHub Actions Monitor</title>
     <link rel="icon" type="image/png" href="/logo.png?v=2" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MYGH" />
+    <meta property="og:title" content="MYGH — GitHub Actions Monitor" />
+    <meta
+      property="og:description"
+      content="Watch GitHub Actions runs across your repositories. Subscribe to workflows and get real-time and push notifications when CI starts, finishes, or fails."
+    />
+    <meta property="og:image" content="/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="MYGH — GitHub Actions Monitor" />
+    <meta
+      name="twitter:description"
+      content="Watch GitHub Actions runs across your repositories. Subscribe to workflows and get real-time and push notifications when CI starts, finishes, or fails."
+    />
+    <meta name="twitter:image" content="/logo.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "MYGH",
+        "alternateName": "GitHub Actions Monitor",
+        "description": "MYGH is a GitHub Actions monitor. Watch CI runs across personal and organization repos, subscribe to workflows, and get real-time and push notifications.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does MYGH need access to my code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "MYGH signs you in through GitHub OAuth and asks for the repo, read:user and read:org scopes. GitHub requires the repo scope to read Actions data in private repositories. MYGH only reads repositories, workflows and workflow runs — it never clones, stores or changes your source code."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work with organization repositories?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. MYGH lists the organizations you belong to, so you can switch between your personal account and any organization, and subscribe to their repositories and workflows just like your own."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do notifications work when the app is closed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GitHub sends workflow run events to MYGH. If you have MYGH open in a tab, the update is delivered instantly over WebSocket. If no tab is connected, the same update is sent as a Web Push notification through the service worker, so you still get it when the app is closed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which workflow events does MYGH notify me about?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Runs that start (queued or in progress), runs that complete successfully, and runs that fail. Notifications include the repository, workflow name and a link to the run on GitHub."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I track only some workflows in a repository?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Subscriptions work at both levels: subscribe to a repository to follow all of its workflows, or subscribe to individual workflows to keep the feed focused on the pipelines you care about."
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app-root"></div>

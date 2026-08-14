@@ -1,3 +1,30 @@
+.landing
+  position relative
+
+.hero
+  position relative
+
+.chevron
+  position absolute
+  left 50%
+  bottom var(--p-6)
+  transform translateX(-50%)
+  opacity .5
+  pointer-events none
+  transition .3s opacity ease-in-out
+
+  &.hidden
+    opacity 0
+
+  svg
+    animation homeChevronJump 1.2s ease-in-out infinite
+
+@keyframes homeChevronJump
+  0%, 100%
+    transform translateY(0)
+  50%
+    transform translateY(8px)
+
 .heroLogo
   width 96px
   height 96px
@@ -16,3 +43,150 @@
   text-align center
   font-size 17px
   color var(--app-text-muted)
+
+.content
+  position relative
+  z-index 1
+  width 100%
+  max-width 940px
+  margin 0 auto
+  padding var(--p-10) var(--p-6) var(--p-20)
+  display flex
+  flex-direction column
+  gap var(--p-16)
+
+.section
+  display flex
+  flex-direction column
+  gap var(--p-5)
+
+.sectionTitle
+  font-size clamp(28px, 4.5vw, 40px)
+  font-weight 800
+  letter-spacing -0.025em
+  line-height 1.15
+  background linear-gradient(115deg, var(--accent-color) 30%, var(--active-color) 100%)
+  background-clip text
+  -webkit-background-clip text
+  -webkit-text-fill-color transparent
+  color transparent
+
+.lead
+  max-width 68ch
+  font-size clamp(17px, 2vw, 19px)
+  line-height 1.7
+  color var(--accent-color-alpha-800)
+
+.cards
+  display grid
+  grid-template-columns repeat(auto-fit, minmax(260px, 1fr))
+  gap var(--p-4)
+  margin-top var(--p-2)
+
+.card
+  position relative
+  overflow hidden
+  padding var(--p-6)
+  border-radius 16px
+  background linear-gradient(160deg, var(--accent-color-alpha-50), transparent 55%), var(--decent-color-alpha-700)
+  box-shadow 0 1px 2px rgba(0, 0, 0, 0.25)
+  transition transform 0.2s ease, box-shadow 0.2s ease
+  display flex
+  flex-direction column
+  gap var(--p-2)
+
+  // gradient hairline border: mask out the padding box so only the 1px edge paints
+  &::before
+    content ""
+    position absolute
+    inset 0
+    padding 1px
+    border-radius inherit
+    background linear-gradient(140deg, var(--active-color-alpha-400), var(--accent-color-alpha-100) 45%, transparent 80%)
+    -webkit-mask linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)
+    -webkit-mask-composite xor
+    mask linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)
+    mask-composite exclude
+    pointer-events none
+
+  &:hover
+    transform translateY(-3px)
+    box-shadow 0 1px 2px rgba(0, 0, 0, 0.25), 0 18px 40px var(--active-color-alpha-100)
+
+.cardTitle
+  font-size 17px
+  font-weight 700
+  line-height 1.35
+  letter-spacing -0.01em
+
+.cardBody
+  font-size 15.5px
+  line-height 1.65
+  color var(--accent-color-alpha-700)
+
+.steps
+  list-style none
+  counter-reset step
+  display grid
+  grid-template-columns repeat(auto-fit, minmax(240px, 1fr))
+  gap var(--p-4)
+  margin-top var(--p-2)
+
+.step
+  counter-increment step
+  display flex
+  flex-direction column
+  gap var(--p-2)
+  padding var(--p-6)
+  border-radius 16px
+  border 1px solid var(--app-border)
+  background linear-gradient(180deg, var(--accent-color-alpha-50), transparent 70%)
+
+  &::before
+    content counter(step)
+    display grid
+    place-items center
+    width 32px
+    height 32px
+    margin-bottom var(--p-2)
+    border-radius 50%
+    background linear-gradient(140deg, var(--active-color), var(--active-color-alpha-500))
+    color var(--decent-color)
+    font-size 15px
+    font-weight 800
+
+.stepTitle
+  font-size 17px
+  font-weight 700
+  line-height 1.35
+  letter-spacing -0.01em
+
+.stepBody
+  font-size 15.5px
+  line-height 1.65
+  color var(--accent-color-alpha-700)
+
+.faq
+  display flex
+  flex-direction column
+  margin-top var(--p-2)
+  border-top 1px solid var(--app-border)
+
+.faqItem
+  display flex
+  flex-direction column
+  gap var(--p-2)
+  padding var(--p-6) 0
+  border-bottom 1px solid var(--app-border)
+
+.faqQuestion
+  font-size 19px
+  font-weight 700
+  line-height 1.35
+  letter-spacing -0.015em
+
+.faqAnswer
+  max-width 70ch
+  font-size 16px
+  line-height 1.75
+  color var(--accent-color-alpha-800)

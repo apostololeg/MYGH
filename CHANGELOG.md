@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.5](https://github.com/apostololeg/MYGH/compare/v1.0.4...v1.0.5) (2026-08-14)
+
+
+### Features
+
+* RunsFeed - Show duration in grid layout ([062a71a](https://github.com/apostololeg/MYGH/commit/062a71acd7c80c316ee01d332e199a69c32f87e5))
+
 ### [1.0.4](https://github.com/apostololeg/MYGH/compare/v1.0.3...v1.0.4) (2026-08-14)
 
 ### [1.0.3](https://github.com/apostololeg/MYGH/compare/v1.0.2...v1.0.3) (2026-08-13)

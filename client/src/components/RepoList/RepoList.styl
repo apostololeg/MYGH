@@ -1,0 +1,95 @@
+.repoList
+  display flex
+  flex-direction column
+  gap var(--p-2)
+
+.orgGroup
+  margin-bottom var(--p-2)
+
+.orgGroupTrigger
+  display flex
+  align-items center
+  gap var(--p-2)
+  padding var(--p-2) 0 var(--p-3)
+  font-size 13px
+  font-weight 600
+  color var(--app-text-muted)
+  user-select none
+
+  &.isFolded .orgGroupCaret
+    transform rotate(-90deg)
+
+.orgGroupCaret
+  flex-shrink 0
+  transition transform 0.1s ease-in-out
+
+.repoCard
+  cursor pointer
+  margin-bottom var(--p-3)
+  min-width 0
+
+  [data-slot="card-description"]
+    font-size 13px
+
+  [data-slot="card-header"]
+    min-width 0
+
+    > *
+      min-width 0
+
+  [data-slot="card-title"]
+    display flex
+    align-items center
+    gap var(--p-2)
+    min-width 0
+    overflow hidden
+
+  &.cardSelected
+    border-color var(--active-color)
+    box-shadow 0 0 0 1px var(--active-color), 0 0 24px var(--active-color-alpha-200)
+
+.repoCardName
+  min-width 0
+  overflow hidden
+  text-overflow ellipsis
+  white-space nowrap
+
+.repoLock
+  color var(--app-text-muted)
+  flex-shrink 0
+
+.repoSubscribeTooltip
+  flex-shrink 0
+
+.repoSubscribeTooltipList
+  font-size 80%
+  padding-left var(--p-3)
+
+.repoSubscribeBadge
+  width fit-content
+  flex none
+  white-space nowrap
+
+.repoLatestRun
+  display flex
+  align-items center
+  gap var(--p-2)
+  min-width 0
+  width 100%
+
+.repoLatestName
+  font-size 13px
+  min-width 0
+  overflow hidden
+  text-overflow ellipsis
+  white-space nowrap
+
+.repoLatestDate
+  flex-shrink 0
+  font-size 13px
+  color var(--app-text-muted)
+  white-space nowrap
+
+.workflowCard
+  border 1px solid var(--app-border)
+  transition border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease

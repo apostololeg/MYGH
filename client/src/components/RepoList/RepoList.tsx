@@ -19,11 +19,15 @@ import {
 } from "../../stores/subscriptions";
 import { selectedOwners, useOrgFilter } from "../../stores/orgFilter";
 
+import shared from "../../styles/shared.styl";
+import { cn } from "../../utils/cn";
 import FoldedLine from "../FoldedLine/FoldedLine";
 import LoadingState from "../LoadingState";
 import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
 import { useAuth } from "../../stores/auth";
 import { useRepos } from "../../stores/repos";
+
+import S from "./RepoList.styl";
 
 function repoKey(owner: string, repo: string) {
   return `${owner}/${repo}`;
@@ -72,7 +76,7 @@ function SubscribeBadge({
   const label = total > 0 ? `Subscribed ${subscribed}/${total}` : "Subscribed";
 
   const badge = (
-    <Chip size="s" selected className="repo-subscribe-badge">
+    <Chip size="s" selected className={S.repoSubscribeBadge}>
       {label}
     </Chip>
   );
@@ -81,9 +85,9 @@ function SubscribeBadge({
 
   return (
     <Tooltip
-      className="repo-subscribe-tooltip"
+      className={S.repoSubscribeTooltip}
       content={
-        <ul className="repo-subscribe-tooltip-list">
+        <ul className={S.repoSubscribeTooltipList}>
           {names.map((name, i) => (
             <li key={i}>{name}</li>
           ))}
@@ -233,16 +237,16 @@ export default function RepoList() {
     : null;
 
   return (
-    <div className="repo-list">
+    <div className={S.repoList}>
       {groupedRepos.map((group) => (
         <FoldedLine
           key={group.org}
-          className="org-group"
+          className={S.orgGroup}
           contentScrolling={false}
           hideFoldButton
           trigger={(isFolded) => (
-            <div className={`org-group-trigger${isFolded ? " is-folded" : ""}`}>
-              <Icon type="chevronDown" size="s" className="org-group-caret" />
+            <div className={cn(S.orgGroupTrigger, isFolded && S.isFolded)}>
+              <Icon type="chevronDown" size="s" className={S.orgGroupCaret} />
               {group.org}
             </div>
           )}
@@ -264,18 +268,22 @@ export default function RepoList() {
               <Card
                 key={repo.id}
                 paddingSize="s"
-                className={`app-card repo-card${selected ? " card-selected" : ""}`}
+                className={cn(
+                  shared.appCard,
+                  S.repoCard,
+                  selected && S.cardSelected,
+                )}
                 onClick={() => setSelectedRepo(repo)}
               >
                 <CardHeader
                   title={
                     <>
-                      <span className="repo-card-name">{repo.full_name}</span>
+                      <span className={S.repoCardName}>{repo.full_name}</span>
                       {repo.private && (
                         <Icon
                           type="lock"
                           size="s"
-                          className="repo-lock"
+                          className={S.repoLock}
                           aria-label="Private"
                         />
                       )}
@@ -292,10 +300,10 @@ export default function RepoList() {
                   }
                 />
                 {latest && (
-                  <div className="repo-latest-run">
+                  <div className={S.repoLatestRun}>
                     <RunStatusBadge run={latest} />
-                    <span className="repo-latest-name">{latest.name}</span>
-                    <span className="repo-latest-date">
+                    <span className={S.repoLatestName}>{latest.name}</span>
+                    <span className={S.repoLatestDate}>
                       <DateTime value={latest.updatedAt} format="fromNow" />
                     </span>
                   </div>
@@ -327,7 +335,7 @@ export default function RepoList() {
             </Button>
           }
           content={
-            <div className="stack">
+            <div className={shared.stack}>
               {workflows.length === 0 ? (
                 <LoadingState>Loading workflows...</LoadingState>
               ) : (
@@ -344,7 +352,7 @@ export default function RepoList() {
                     <Card
                       key={workflow.id}
                       paddingSize="s"
-                      className="workflow-card"
+                      className={S.workflowCard}
                     >
                       <Flex justifyContent="space-between" alignItems="center">
                         <span>{workflow.name}</span>

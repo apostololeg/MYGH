@@ -1,0 +1,83 @@
+.appHeader
+  flex-shrink 0
+  z-index 100
+  background-color var(--decent-color-alpha-800)
+  backdrop-filter blur(12px)
+  -webkit-backdrop-filter blur(12px)
+  border-bottom 1px solid var(--app-border)
+
+  a
+    color inherit
+
+  .appNavLink
+    color var(--app-text-muted)
+    font-size 14px
+    font-weight 500
+    line-height 1.4
+    text-decoration none
+    white-space nowrap
+
+    &:hover
+    &.isActive
+      color inherit
+      text-decoration none
+
+    &.isActive
+      color var(--active-color)
+
+.appHeaderInner
+  max-width var(--app-max-width)
+  margin 0 auto
+  padding var(--p-3) var(--p-4)
+  display flex
+  flex-wrap wrap
+  align-items center
+  justify-content space-between
+  gap var(--p-3) var(--p-4)
+
+  > :first-child
+    flex-shrink 0
+
+  @media (min-width: 700px)
+    padding var(--p-3) var(--p-6)
+
+.appHeaderActions
+  display flex
+  align-items center
+  gap var(--p-3)
+  flex-shrink 0
+  margin-left auto
+
+.dashboardTabsRow
+  display flex
+  flex-wrap wrap
+  align-items center
+  gap var(--p-2) var(--p-4)
+  flex 1 1 auto
+  min-width 0
+
+  @media (max-width: 699px)
+    flex 1 1 100%
+    order 3
+
+.appBrand
+  display flex
+  align-items center
+  gap var(--p-3)
+  min-width 0
+
+.appLogo
+  width 36px
+  height 36px
+  border-radius 50%
+  box-shadow 0 0 0 1px var(--app-border-strong)
+  flex-shrink 0
+
+.appTitle
+  font-size 15px
+  font-weight 700
+  letter-spacing -0.01em
+  line-height 1.3
+  white-space nowrap
+  overflow hidden
+  text-overflow ellipsis

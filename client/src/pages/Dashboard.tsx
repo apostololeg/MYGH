@@ -10,7 +10,10 @@ import { useAuth } from "../stores/auth";
 import { selectedOwners, useOrgFilter } from "../stores/orgFilter";
 import { useReposRefresh } from "../stores/repos";
 import { useSubscriptions } from "../stores/subscriptions";
+import shared from "../styles/shared.styl";
 import { usePath } from "../utils/router";
+
+import S from "./Dashboard.styl";
 
 function PanelScroll({ children }: { children: React.ReactNode }) {
   return (
@@ -18,8 +21,8 @@ function PanelScroll({ children }: { children: React.ReactNode }) {
       y
       autoHide
       fadeSize="m"
-      className="dashboard-tab-scroll"
-      innerClassName="dashboard-tab-scroll-inner"
+      className={S.dashboardTabScroll}
+      innerClassName={S.dashboardTabScrollInner}
     >
       {children}
     </Scroll>
@@ -83,14 +86,14 @@ export default function Dashboard() {
   }, [refresh]);
 
   return (
-    <div className="dashboard">
+    <div className={shared.dashboard}>
       <AppHeader
         extra={
           <Button
             type="button"
             size="s"
             round
-            className="dashboard-refresh"
+            className={S.dashboardRefresh}
             onClick={handleRefresh}
             loading={refreshLoading}
             disabled={refreshLoading}
@@ -100,8 +103,8 @@ export default function Dashboard() {
         }
       />
 
-      <main className="page">
-        <div className="dashboard-tabs">
+      <main className={shared.page}>
+        <div className={S.dashboardTabs}>
           <DashboardPanel />
         </div>
       </main>

@@ -1,0 +1,31 @@
+.runStatusBadge
+  --badge-bg var(--accent-color-alpha-100)
+  --badge-fg var(--accent-color-alpha-600)
+  flex-shrink 0
+  cursor default
+  pointer-events none
+  padding-right var(--p-3)
+  background var(--badge-bg)
+  color var(--badge-fg)
+  font-weight 600
+  text-transform capitalize
+  white-space nowrap
+
+  &:hover
+    background var(--badge-bg)
+
+.success
+  --badge-bg var(--active-color-alpha-200)
+  --badge-fg var(--active-color)
+
+.failure
+  --badge-bg var(--danger-color-alpha-200)
+  --badge-fg var(--danger-color)
+
+.pending
+  --badge-bg var(--warning-color-alpha-200)
+  --badge-fg var(--warning-color)
+
+.muted
+  --badge-bg var(--accent-color-alpha-100)
+  --badge-fg var(--accent-color-alpha-600)

@@ -10,8 +10,12 @@ import {
 
 import { fetchLatestRuns, WorkflowRun } from "../../services/github";
 import { useSubscriptions } from "../../stores/subscriptions";
+import shared from "../../styles/shared.styl";
+import { cn } from "../../utils/cn";
 import LoadingState from "../LoadingState";
 import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
+
+import S from "./RunsFeed.styl";
 
 const POLL_MS = 45_000;
 const MS_PER_DAY = 86_400_000;
@@ -137,12 +141,16 @@ function oldestRunIso(runs: WorkflowRun[]) {
 
 function RunCard({ run }: { run: WorkflowRun }) {
   return (
-    <LinkCard href={run.html_url} paddingSize="s" className="app-card run-card">
-      <div className="run-card-top">
-        <span className="run-repo">{run.repo}</span>
+    <LinkCard
+      href={run.html_url}
+      paddingSize="s"
+      className={cn(shared.appCard, S.runCard)}
+    >
+      <div className={S.runCardTop}>
+        <span className={S.runRepo}>{run.repo}</span>
         <RunStatusBadge run={run} />
       </div>
-      <div className="run-title">{run.display_title || run.name}</div>
+      <div className={S.runTitle}>{run.display_title || run.name}</div>
       <CardDescription>
         {run.head_branch && `${run.head_branch} · `}
         started{" "}
@@ -260,7 +268,7 @@ export default function RunsFeed() {
   };
 
   return (
-    <div className="runs-feed">
+    <div className={S.runsFeed}>
       {error && <AssistiveText variant="danger">{error}</AssistiveText>}
 
       {subsLoading && <LoadingState>Loading subscriptions...</LoadingState>}
@@ -290,13 +298,13 @@ export default function RunsFeed() {
         )}
 
       {visibleGroups.length > 0 && (
-        <div className="stack">
+        <div className={cn(shared.stack, S.feedStack)}>
           {visibleGroups.map((group) => (
-            <section key={group.days} className="day-group">
+            <section key={group.days} className={S.dayGroup}>
               <H3>
                 <span>{group.heading}</span>
               </H3>
-              <div className="stack">
+              <div className={shared.stack}>
                 {group.runs.map((run) => (
                   <RunCard key={run.id} run={run} />
                 ))}
@@ -307,7 +315,7 @@ export default function RunsFeed() {
       )}
 
       {showLoadMore && (
-        <div className="load-more">
+        <div className={S.loadMore}>
           <Button
             type="button"
             round

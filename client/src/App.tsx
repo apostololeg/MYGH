@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import Settings from "./pages/Settings";
 import { useAuth } from "./stores/auth";
+import shared from "./styles/shared.styl";
 import { usePath } from "./utils/router";
 
 function AuthenticatedApp() {
@@ -24,7 +25,7 @@ function App() {
   if (loading) {
     return (
       <Container
-        className="hero"
+        className={shared.hero}
         vertical
         alignItemsCenter
         justifyContentCenter

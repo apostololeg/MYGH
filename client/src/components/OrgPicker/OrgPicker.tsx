@@ -5,6 +5,8 @@ import { fetchOrgs, Org } from "../../services/github";
 import { useAuth } from "../../stores/auth";
 import { useOrgFilter } from "../../stores/orgFilter";
 
+import S from "./OrgPicker.styl";
+
 export default function OrgPicker() {
   const { user, login } = useAuth();
   const {
@@ -47,8 +49,8 @@ export default function OrgPicker() {
   const needsReauth = !loading && !hasOrgScope && orgs.length === 0;
 
   return (
-    <section className="org-picker">
-      <div className="org-picker-row">
+    <section className={S.orgPicker}>
+      <div className={S.orgPickerRow}>
         <Checkbox
           size="s"
           label={user?.login ? `Personal (${user.login})` : "Personal"}
@@ -67,7 +69,7 @@ export default function OrgPicker() {
       </div>
 
       {needsReauth && (
-        <div className="org-picker-reauth">
+        <div className={S.orgPickerReauth}>
           <AssistiveText variant="danger">
             Organizations are not listed. Re-authorize the GitHub OAuth app with
             org access (approve it for your orgs). Callback:{" "}

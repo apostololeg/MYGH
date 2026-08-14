@@ -2,7 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { ThemeProvider } from "@homecode/ui";
 
-import "../common.css";
+import "./styles/global.styl?global";
 import App from "./App";
 import { ACTIVE_COLOR, getThemeConfig } from "./theme";
 

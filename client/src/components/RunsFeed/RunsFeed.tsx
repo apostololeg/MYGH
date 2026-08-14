@@ -1,21 +1,22 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AssistiveText,
   Button,
   CardDescription,
   DateTime,
+  GridLayout,
   H3,
   LinkCard,
 } from "@homecode/ui";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { WorkflowRun, fetchLatestRuns } from "../../services/github";
 
-import { fetchLatestRuns, WorkflowRun } from "../../services/github";
-import { useSubscriptions } from "../../stores/subscriptions";
-import shared from "../../styles/shared.styl";
-import { cn } from "../../utils/cn";
 import LoadingState from "../LoadingState";
 import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
-
 import S from "./RunsFeed.styl";
+import { cn } from "../../utils/cn";
+import { isPendingRun } from "../../utils/runStatus";
+import shared from "../../styles/shared.styl";
+import { useSubscriptions } from "../../stores/subscriptions";
 
 const POLL_MS = 45_000;
 const MS_PER_DAY = 86_400_000;
@@ -126,6 +127,36 @@ function mergeRuns(
   );
 }
 
+function useLiveTick(enabled: boolean) {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const id = setInterval(() => setTick((n) => n + 1), 1_000);
+    return () => clearInterval(id);
+  }, [enabled]);
+}
+
+function formatCompactDuration(startIso: string, endIsoOrMs: string | number) {
+  const start = Date.parse(startIso);
+  const end =
+    typeof endIsoOrMs === "number" ? endIsoOrMs : Date.parse(endIsoOrMs);
+  if (Number.isNaN(start) || Number.isNaN(end)) return "";
+
+  const sec = Math.max(0, Math.round((end - start) / 1000));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const parts: string[] = [];
+
+  if (h > 0) parts.push(`${h}h`);
+  if (m > 0) parts.push(`${m}m`);
+  if (s > 0 && h === 0) parts.push(`${s}s`);
+  if (parts.length === 0) return "0s";
+
+  return parts.join(" ");
+}
+
 function oldestRunIso(runs: WorkflowRun[]) {
   let oldest = "";
   let oldestMs = Infinity;
@@ -140,6 +171,15 @@ function oldestRunIso(runs: WorkflowRun[]) {
 }
 
 function RunCard({ run }: { run: WorkflowRun }) {
+  const startedAt = run.run_started_at || run.created_at;
+  const pending = isPendingRun(run);
+  const isToday = daysAgo(runTimestamp(run)) === 0;
+  useLiveTick(pending);
+  const duration = formatCompactDuration(
+    startedAt,
+    pending ? Date.now() : run.updated_at,
+  );
+
   return (
     <LinkCard
       href={run.html_url}
@@ -152,11 +192,15 @@ function RunCard({ run }: { run: WorkflowRun }) {
       </div>
       <div className={S.runTitle}>{run.display_title || run.name}</div>
       <CardDescription>
-        {run.head_branch && `${run.head_branch} · `}
-        started{" "}
-        <DateTime value={run.run_started_at || run.created_at} format="lll" />
-        {" · "}
-        updated <DateTime value={run.updated_at} format="lll" />
+        <b>{run.head_branch && `${run.head_branch} · `}</b>
+        {pending && duration}
+        {!pending && isToday && (
+          <>
+            <DateTime value={startedAt} format="fromNow" />
+            {duration && ` · ${duration}`}
+          </>
+        )}
+        {!pending && !isToday && duration}
       </CardDescription>
     </LinkCard>
   );
@@ -304,11 +348,11 @@ export default function RunsFeed() {
               <H3>
                 <span>{group.heading}</span>
               </H3>
-              <div className={shared.stack}>
+              <GridLayout colWidth={300}>
                 {group.runs.map((run) => (
                   <RunCard key={run.id} run={run} />
                 ))}
-              </div>
+              </GridLayout>
             </section>
           ))}
         </div>

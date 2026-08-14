@@ -18,6 +18,10 @@ const PENDING_STATUSES = new Set([
   "requested",
 ]);
 
+export function isPendingRun(run: RunStatusFields) {
+  return PENDING_STATUSES.has(run.status);
+}
+
 export function statusLabel(run: RunStatusFields) {
   const conclusion = run.conclusion?.replace(/_/g, " ");
   if (run.status === "completed" && conclusion) {

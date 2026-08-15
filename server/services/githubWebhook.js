@@ -1,22 +1,30 @@
-import { getSubscribersForRepo } from './subscriptionService.js';
-import { notifyUsers } from './notificationRouter.js';
+import { getSubscribersForRepo } from "./subscriptionService.js";
+import { notifyUsers } from "./notificationRouter.js";
 
 export function handleWebhookEvent(event, payload) {
-  if (event === 'workflow_run') {
+  if (event === "workflow_run") {
     handleWorkflowRunEvent(payload);
   }
 }
 
 function handleWorkflowRunEvent(payload) {
-  const { workflow_run, repository } = payload;
+  const workflow_run = payload?.workflow_run;
+  const repository = payload?.repository;
+  if (!workflow_run || !repository?.owner) {
+    return;
+  }
+
   const { status, conclusion, name, id } = workflow_run;
   const { owner, name: repo } = repository;
 
-  const eventType = status === 'completed' 
-    ? (conclusion === 'success' ? 'completed' : 'failed')
-    : status === 'in_progress' || status === 'queued'
-    ? 'started'
-    : null;
+  const eventType =
+    status === "completed"
+      ? conclusion === "success"
+        ? "completed"
+        : "failed"
+      : status === "in_progress" || status === "queued"
+        ? "started"
+        : null;
 
   if (!eventType) {
     return;
@@ -30,7 +38,7 @@ function handleWorkflowRunEvent(payload) {
   }
 
   const notification = {
-    type: 'workflow_run',
+    type: "workflow_run",
     event: eventType,
     owner: owner.login,
     repo,
@@ -45,4 +53,3 @@ function handleWorkflowRunEvent(payload) {
 
   notifyUsers(subscribers, notification);
 }
-

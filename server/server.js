@@ -20,7 +20,13 @@ const app = express();
 const PORT = process.env.PORT || 3014;
 
 app.set("trust proxy", 1);
-app.use(express.json());
+const jsonParser = express.json();
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/webhooks")) {
+    return next();
+  }
+  return jsonParser(req, res, next);
+});
 app.use(cookieParser());
 
 const frontendUrl = process.env.FRONTEND_URL;

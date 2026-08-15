@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.1](https://github.com/apostololeg/MYGH/compare/v1.1.0...v1.1.1) (2026-08-15)
+
+
+### Bug Fixes
+
+* GithubWebhook - Accept ping and verify HMAC safely ([233542d](https://github.com/apostololeg/MYGH/commit/233542d267b6132498f5a7f0a45806ecf89beb52))
+
 ## [1.1.0](https://github.com/apostololeg/MYGH/compare/v1.0.8...v1.1.0) (2026-08-15)
 
 

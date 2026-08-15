@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.1.0](https://github.com/apostololeg/MYGH/compare/v1.0.8...v1.1.0) (2026-08-15)
+
+
+### Features
+
+* Subscriptions - Auto-manage GitHub webhooks and refresh landing copy ([bbd338a](https://github.com/apostololeg/MYGH/commit/bbd338a248a74afec1a484c414eabb069b822e2b))
+
 ### [1.0.8](https://github.com/apostololeg/MYGH/compare/v1.0.7...v1.0.8) (2026-08-15)
 
 

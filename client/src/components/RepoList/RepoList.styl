@@ -16,6 +16,12 @@
   color var(--app-text-muted)
   user-select none
 
+.orgGroupActions
+  margin-left auto
+  display flex
+  gap var(--p-2)
+  flex-shrink 0
+
   &.isFolded .orgGroupCaret
     transform rotate(-90deg)
 
@@ -93,3 +99,10 @@
 .workflowCard
   border 1px solid var(--app-border)
   transition border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease
+
+.repoListFooter
+  display flex
+  gap var(--p-2)
+
+.subscribeError
+  padding 0

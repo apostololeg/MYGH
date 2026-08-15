@@ -18,13 +18,21 @@
   gap var(--p-3)
 
   h3
+    display flex
     color var(--app-text-muted)
     font-size 12px
     font-weight 600
     letter-spacing 0.08em
     text-transform uppercase
     padding-bottom var(--p-2)
-    border-bottom 1px solid var(--app-border)
+    
+.dayGroupSeparator
+  flex-grow 1
+  height 1px
+  width 100%
+  background-image linear-gradient(to right, var(--app-border), transparent)
+  margin-top var(--p-2)
+  margin-left var(--p-3)
 
 .runCard
   text-decoration none

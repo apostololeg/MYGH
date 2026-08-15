@@ -349,6 +349,7 @@ export default function RunsFeed() {
             <section key={group.days} className={S.dayGroup}>
               <H3>
                 <span>{group.heading}</span>
+                <div className={S.dayGroupSeparator} />
               </H3>
               <GridLayout colWidth={300}>
                 {group.runs.map((run) => (

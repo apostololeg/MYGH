@@ -1,14 +1,12 @@
-import ReactRefreshWebpackPlugin from "@pmmmwh/react-refresh-webpack-plugin";
 import { CleanWebpackPlugin } from "clean-webpack-plugin";
 import CopyWebpackPlugin from "copy-webpack-plugin";
-import dotenv from "dotenv";
 import HtmlWebpackPlugin from "html-webpack-plugin";
+import ReactRefreshWebpackPlugin from "@pmmmwh/react-refresh-webpack-plugin";
 import { createRequire } from "module";
-import webpack from "webpack";
-
+import dotenv from "dotenv";
 import path from "path";
-
 import paths from "./config/paths.js";
+import webpack from "webpack";
 
 dotenv.config();
 const require = createRequire(import.meta.url);

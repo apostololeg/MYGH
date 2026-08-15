@@ -136,20 +136,28 @@ export function useSubscriptions() {
           body: JSON.stringify({ owner, repo, workflowId, workflowName }),
         });
 
-        if (response.ok) {
-          const { subscription } = await response.json();
-          setSubscriptions((prev) =>
-            prev.map((s) =>
-              s.id === id ? { ...optimistic, ...subscription } : s,
-            ),
-          );
-          return subscription;
+        if (!response.ok) {
+          let message = "Failed to subscribe";
+          try {
+            const data = await response.json();
+            if (data?.error) message = data.error;
+          } catch {
+            // keep default
+          }
+          throw new Error(message);
         }
 
-        setSubscriptions((prev) => prev.filter((s) => s.id !== id));
+        const { subscription } = await response.json();
+        setSubscriptions((prev) =>
+          prev.map((s) =>
+            s.id === id ? { ...optimistic, ...subscription } : s,
+          ),
+        );
+        return subscription;
       } catch (error) {
         console.error("Failed to subscribe:", error);
         setSubscriptions((prev) => prev.filter((s) => s.id !== id));
+        throw error instanceof Error ? error : new Error("Failed to subscribe");
       }
     },
     [],

@@ -321,7 +321,7 @@ export default function RunsFeed() {
 
       {!subsLoading && !hasSubscriptions && (
         <AssistiveText>
-          Subscribe to repositories or workflows to see their Actions runs.
+          Subscribe to workflows to see their Actions runs.
         </AssistiveText>
       )}
 

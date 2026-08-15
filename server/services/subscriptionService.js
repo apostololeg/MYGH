@@ -59,8 +59,36 @@ function userSubsMap(userId) {
   );
 }
 
+function repoKey(owner, repo) {
+  return `${String(owner).trim()}/${String(repo).trim()}`.toLowerCase();
+}
+
+function isSameRepo(sub, owner, repo) {
+  return repoKey(sub.owner, sub.repo) === repoKey(owner, repo);
+}
+
 export function getSubscriptions(userId) {
   return Array.from(userSubsMap(userId).values());
+}
+
+export function getSubscription(userId, id) {
+  return userSubsMap(userId).get(id) || null;
+}
+
+export function userHasRepoSubscriptions(userId, owner, repo) {
+  for (const sub of userSubsMap(userId).values()) {
+    if (isSameRepo(sub, owner, repo)) return true;
+  }
+  return false;
+}
+
+export function repoHasAnySubscriptions(owner, repo) {
+  for (const userSubs of subscriptions.values()) {
+    for (const sub of userSubs.values()) {
+      if (isSameRepo(sub, owner, repo)) return true;
+    }
+  }
+  return false;
 }
 
 export function addSubscription(

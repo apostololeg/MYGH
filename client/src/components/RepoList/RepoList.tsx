@@ -116,6 +116,7 @@ export default function RepoList() {
   const workflowsByRepoRef = useRef(workflowsByRepo);
   workflowsByRepoRef.current = workflowsByRepo;
   const { subscribe, subscriptions, unsubscribeWorkflow } = useSubscriptions();
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
 
   const groupedRepos = useMemo(() => groupReposByOrg(repos), [repos]);
 
@@ -161,6 +162,7 @@ export default function RepoList() {
   }, [repos, subscriptions]);
 
   useEffect(() => {
+    setSubscribeError(null);
     if (!selectedRepo) {
       setWorkflows([]);
       return;
@@ -196,7 +198,14 @@ export default function RepoList() {
     repo: string,
     workflow?: Workflow,
   ) {
-    await subscribe(owner, repo, workflow?.id, workflow?.name);
+    setSubscribeError(null);
+    try {
+      await subscribe(owner, repo, workflow?.id, workflow?.name);
+    } catch (error) {
+      setSubscribeError(
+        error instanceof Error ? error.message : "Failed to subscribe",
+      );
+    }
   }
 
   async function handleUnsubscribe(workflow: Workflow) {
@@ -336,6 +345,9 @@ export default function RepoList() {
           }
           content={
             <div className={shared.stack}>
+              {subscribeError && (
+                <AssistiveText>{subscribeError}</AssistiveText>
+              )}
               {workflows.length === 0 ? (
                 <LoadingState>Loading workflows...</LoadingState>
               ) : (

@@ -1,14 +1,15 @@
 # MYGH - GitHub Actions Monitor
 
-A web application that allows you to sign in via GitHub, subscribe to repository Actions/CI builds, and receive real-time push notifications about build status changes.
+Sign in with GitHub, pick repositories, subscribe to workflows (one or all), and get notified when CI starts or finishes — in the tab while Dashboard is open, or as a browser push when it is closed.
 
 ## Features
 
 - **GitHub OAuth Authentication** - Sign in with your GitHub account
-- **Repository Subscriptions** - Subscribe to repositories and workflows to monitor
-- **Real-time Updates** - WebSocket-based instant notifications when app is open
-- **Background Notifications** - Web Push API notifications when app is closed
-- **Hybrid Notification System** - Automatically uses WebSocket when available, falls back to Push notifications
+- **Workflow Subscriptions** - Subscribe to one workflow or all workflows on a repository
+- **Automatic GitHub Webhooks** - First subscribe on a repo creates the webhook; last unsubscribe removes it
+- **In-tab Alerts** - WebSocket updates while Dashboard is open
+- **Background Notifications** - Browser push (Web Push + VAPID) when the tab is closed — enable in Settings → Notifications
+- **Hybrid Delivery** - WebSocket when a tab is connected; otherwise Web Push
 
 ## Tech Stack
 
@@ -41,6 +42,7 @@ VAPID_SUBJECT=mailto:your-email@example.com
 PORT=3014
 NODE_ENV=development
 SESSION_SECRET=your-random-secret-string
+BACKEND_URL=http://localhost:3014
 ```
 
 ### 3. GitHub OAuth App Setup
@@ -66,23 +68,18 @@ npx web-push generate-vapid-keys
 
 Copy the public and private keys to `.env`
 
-### 5. GitHub Webhook Setup
+### 5. GitHub Webhooks (automatic)
 
-**Important:** Webhooks must be configured on **each repository** you want to monitor (not on the MYGH repo).
+End users do **not** add webhooks or secrets in GitHub repository settings.
 
-For each repository you want to receive notifications from:
+The first workflow subscribe on a repository creates a GitHub webhook automatically. Unsubscribing from the last remaining workflow on that repo removes it.
 
-1. Go to the repository you want to monitor → Settings → Webhooks
-2. Click "Add webhook"
-3. Configure:
-   - **Payload URL**: `http://localhost:3014/api/webhooks/github` (or `https://your-domain.com/api/webhooks/github` for production)
-   - **Content type**: `application/json`
-   - **Secret**: Generate a random secret (or use the same secret for all repos)
-   - **Events**: Select "Let me select individual events" → Check "Workflow runs"
-4. Click "Add webhook"
-5. Copy the webhook secret to `.env` as `GITHUB_WEBHOOK_SECRET`
+Operators still set these server env vars (used when MYGH creates the hook):
 
-**Note:** You'll need to set up a webhook for each repository you subscribe to. For local development, use a tool like [ngrok](https://ngrok.com/) to expose your local server to the internet.
+- `GITHUB_WEBHOOK_SECRET` — shared secret MYGH attaches to created webhooks
+- `BACKEND_URL` — public base URL GitHub can POST to (`https://your-host/api/webhooks/github`)
+
+GitHub must be able to reach the server. Production: [gh.apostol.space](https://gh.apostol.space). For local development, expose the backend with a tool like [ngrok](https://ngrok.com/) and set `BACKEND_URL` to that URL.
 
 ### 6. Run Development Server
 
@@ -95,10 +92,10 @@ This starts both the backend server (port 3014) and frontend dev server (port 51
 ## Usage
 
 1. Sign in with GitHub
-2. Browse your repositories
-3. Subscribe to repositories or specific workflows
-4. In Settings, enable push notifications (browser permission prompt)
-5. Receive notifications when builds start, complete, or fail
+2. Pick repositories and subscribe to workflows (one or all)
+3. The first subscribe on a repo creates the GitHub webhook automatically
+4. In Settings → Notifications, enable browser push (browser permission prompt)
+5. In-tab alerts while Dashboard is open; browser push when the tab is closed — workflow started and finished (completed or failed)
 
 ## Project Structure
 

@@ -5,7 +5,7 @@ import { Octokit } from "@octokit/rest";
 import express from "express";
 
 const router = express.Router();
-const OAUTH_SCOPES = "repo,read:user,read:org";
+const OAUTH_SCOPES = "repo,read:user,read:org,write:repo_hook";
 const backendUrl =
   process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3014}`;
 const oauthRedirectUrl = `${backendUrl}/api/auth/github`;

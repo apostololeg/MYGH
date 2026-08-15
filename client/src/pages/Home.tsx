@@ -11,15 +11,15 @@ import S from "./Home.styl";
 const FEATURES = [
   {
     title: "A single feed of workflow runs",
-    body: "See the latest GitHub Actions runs from your subscribed repositories in one feed — grouped by day, with status, duration, and a link back to GitHub.",
+    body: "See the latest GitHub Actions runs from your subscribed workflows in one feed — grouped by day, with status, duration, and a link back to GitHub.",
   },
   {
-    title: "Personal and organization repos",
-    body: "Filter by your account or organizations, then subscribe to repositories and individual workflows so you only track the CI that matters.",
+    title: "Subscribe to the workflows you care about",
+    body: "Pick a repository and subscribe to one workflow or all of them. The first subscribe on a repo creates a GitHub webhook automatically — no manual webhook or secret setup.",
   },
   {
-    title: "Live updates and push notifications",
-    body: "When MYGH is open, workflow updates arrive in real time over WebSocket. When it is closed, Web Push notifies you about build status changes.",
+    title: "In-tab alerts and browser push",
+    body: "While Dashboard is open, updates arrive over WebSocket. When the tab is closed, browser push covers workflow started and finished — enable it in Settings → Notifications.",
   },
 ];
 
@@ -29,12 +29,12 @@ const STEPS = [
     body: "One OAuth sign-in connects MYGH to the repositories you already have access to — nothing to install, no config files to maintain.",
   },
   {
-    title: "Subscribe to repos and workflows",
-    body: "Pick an owner, browse its repositories, and subscribe to a whole repo or just the individual workflows you want to follow.",
+    title: "Subscribe to workflows",
+    body: "Pick a repo and subscribe to one workflow or all of them. The first subscribe on that repo creates a GitHub webhook; the last unsubscribe removes it.",
   },
   {
     title: "Get notified on every run",
-    body: "MYGH tracks your subscriptions and tells you when a workflow run starts, finishes successfully, or fails.",
+    body: "In-tab alerts while Dashboard is open. For background alerts, enable browser push in Settings → Notifications. Push covers workflow started and finished (completed or failed).",
   },
 ];
 
@@ -47,22 +47,32 @@ const FAQ = [
   {
     question: "Does it work with organization repositories?",
     answer:
-      "Yes. MYGH lists the organizations you belong to, so you can switch between your personal account and any organization, and subscribe to their repositories and workflows just like your own.",
+      "Yes. MYGH lists the organizations you belong to, so you can switch between your personal account and any organization, and subscribe to their workflows just like your own.",
+  },
+  {
+    question: "Do I need to add a GitHub webhook myself?",
+    answer:
+      "No. The first workflow subscribe on a repository creates the webhook automatically. Unsubscribing from the last remaining workflow on that repo removes it. You do not add webhooks or secrets in GitHub repository settings.",
   },
   {
     question: "How do notifications work when the app is closed?",
     answer:
-      "GitHub sends workflow run events to MYGH. If you have MYGH open in a tab, the update is delivered instantly over WebSocket. If no tab is connected, the same update is sent as a Web Push notification through the service worker, so you still get it when the app is closed.",
+      "Enable browser push in Settings → Notifications — the browser will ask for permission. If Dashboard is open, you get an in-tab WebSocket alert. If the tab is closed, workflow started and finished events are sent as a Web Push notification. The MYGH server must be reachable (production: gh.apostol.space).",
   },
   {
     question: "Which workflow events does MYGH notify me about?",
     answer:
-      "Runs that start (queued or in progress), runs that complete successfully, and runs that fail. Notifications include the repository, workflow name and a link to the run on GitHub.",
+      "Workflow started and finished (completed or failed) for subscribed workflows. Notifications include the repository, workflow name, and a link to the run on GitHub.",
   },
   {
     question: "Can I track only some workflows in a repository?",
     answer:
-      "Yes. Subscriptions work at both levels: subscribe to a repository to follow all of its workflows, or subscribe to individual workflows to keep the feed focused on the pipelines you care about.",
+      "Yes. Subscribe to one workflow or all of them in a repository. The feed and notifications stay limited to what you subscribed to.",
+  },
+  {
+    question: "Is there a mobile app, email, or Slack?",
+    answer:
+      "No. MYGH is a web app. Background alerts use browser push (Web Push + VAPID) only — there is no mobile app, email, Slack, or FCM.",
   },
 ];
 
@@ -90,7 +100,8 @@ export default function Home() {
         <img className={S.heroLogo} src="/logo.png" alt="MYGH logo" />
         <h1 className={S.heroTitle}>GitHub Actions Monitor</h1>
         <p className={S.heroSubtitle}>
-          Sign in to see the latest GitHub Actions runs across your repositories
+          Sign in, subscribe to workflows, and get notified when CI starts or
+          finishes
         </p>
         <Button
           variant="primary"
@@ -113,9 +124,10 @@ export default function Home() {
           </h2>
           <p className={S.lead}>
             MYGH is a GitHub Actions monitor for developers and teams. Sign in
-            with GitHub to watch CI across personal and organization
-            repositories, subscribe to the workflows you care about, and get
-            notified when runs start, finish, or fail.
+            with GitHub, pick repositories, and subscribe to one workflow or all
+            of them. The first subscribe on a repo creates a GitHub webhook
+            automatically. Get in-tab alerts while Dashboard is open, or enable
+            browser push in Settings → Notifications when the tab is closed.
           </p>
           <div className={S.cards}>
             {FEATURES.map(({ title, body }) => (
@@ -132,8 +144,8 @@ export default function Home() {
             How MYGH works
           </h2>
           <p className={S.lead}>
-            Three steps from a GitHub sign-in to notifications about every
-            workflow run you follow.
+            Three steps from a GitHub sign-in to in-tab and browser push
+            notifications for the workflows you follow.
           </p>
           <ol className={S.steps}>
             {STEPS.map(({ title, body }) => (

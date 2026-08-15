@@ -76,6 +76,10 @@ export default function PushNotifications() {
 
   return (
     <section className={S.pushNotifications}>
+      <AssistiveText>
+        Browser push when this tab is closed — workflow started and finished.
+        In-tab alerts work automatically while Dashboard is open.
+      </AssistiveText>
       <div className={S.pushNotificationsRow}>
         <Toggle
           size="s"

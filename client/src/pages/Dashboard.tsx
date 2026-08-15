@@ -1,19 +1,19 @@
+import { Button, Scroll, Spinner } from "@homecode/ui";
 import React, { useEffect, useMemo } from "react";
-import { Button, Scroll } from "@homecode/ui";
+import RunsFeed, { useRunsRefresh } from "../components/RunsFeed/RunsFeed";
+import { selectedOwners, useOrgFilter } from "../stores/orgFilter";
 
 import AppHeader from "../components/AppHeader";
+import { RefreshCcw } from "lucide-react";
 import RepoList from "../components/RepoList/RepoList";
-import RunsFeed, { useRunsRefresh } from "../components/RunsFeed/RunsFeed";
+import S from "./Dashboard.styl";
 import { pushNotificationService } from "../services/pushNotifications";
-import { websocketService } from "../services/websocket";
+import shared from "../styles/shared.styl";
 import { useAuth } from "../stores/auth";
-import { selectedOwners, useOrgFilter } from "../stores/orgFilter";
+import { usePath } from "../utils/router";
 import { useReposRefresh } from "../stores/repos";
 import { useSubscriptions } from "../stores/subscriptions";
-import shared from "../styles/shared.styl";
-import { usePath } from "../utils/router";
-
-import S from "./Dashboard.styl";
+import { websocketService } from "../services/websocket";
 
 function PanelScroll({ children }: { children: React.ReactNode }) {
   return (
@@ -94,12 +94,12 @@ export default function Dashboard() {
             type="button"
             size="s"
             round
+            square
             className={S.dashboardRefresh}
             onClick={handleRefresh}
-            loading={refreshLoading}
             disabled={refreshLoading}
           >
-            Refresh
+            {refreshLoading ? <Spinner /> : <RefreshCcw size={16} />}
           </Button>
         }
       />

@@ -29,8 +29,8 @@ export async function sendPushNotification(userId, notification) {
       JSON.stringify({
         title: getNotificationTitle(notification),
         body: getNotificationBody(notification),
-        icon: "/icon-192x192.png",
-        badge: "/badge-72x72.png",
+        icon: "/logo.png",
+        badge: "/logo.png",
         data: {
           url: notification.url,
           ...notification,

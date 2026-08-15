@@ -1,11 +1,10 @@
-import React, { ReactNode } from "react";
 import { AssistiveText, Button, H1, Icon } from "@homecode/ui";
-
-import { useAuth } from "../stores/auth";
-import { cn } from "../utils/cn";
+import React, { ReactNode } from "react";
 import { handleAppLinkClick, usePath } from "../utils/router";
 
 import S from "./AppHeader.styl";
+import { cn } from "../utils/cn";
+import { useAuth } from "../stores/auth";
 
 const NAV = [
   { href: "/", label: "Actions" },
@@ -29,9 +28,10 @@ export default function AppHeader({ extra }: Props) {
       <div className={S.appHeaderInner}>
         <H1>
           <a href="/" onClick={handleAppLinkClick}>
-            GitHub Actions Monitor
+            MYGH
           </a>
         </H1>
+
         <nav className={S.dashboardTabsRow} aria-label="Dashboard">
           {NAV.map((item) => {
             const active = isActivePath(item.href, path);
@@ -50,6 +50,7 @@ export default function AppHeader({ extra }: Props) {
           })}
           {extra}
         </nav>
+
         <div className={S.appHeaderActions}>
           {user?.login && (
             <AssistiveText>

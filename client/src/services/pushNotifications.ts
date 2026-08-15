@@ -10,34 +10,52 @@ class PushNotificationService {
   private registration: ServiceWorkerRegistration | null = null;
   private subscription: PushSubscription | null = null;
 
+  isSupported(): boolean {
+    return (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window &&
+      "Notification" in window
+    );
+  }
+
+  getPermission(): NotificationPermission | "unsupported" {
+    if (!this.isSupported()) return "unsupported";
+    return Notification.permission;
+  }
+
+  getSubscription(): PushSubscription | null {
+    return this.subscription;
+  }
+
   async initialize(): Promise<boolean> {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      console.warn('Push notifications are not supported');
+    if (!this.isSupported()) {
+      console.warn("Push notifications are not supported");
       return false;
     }
 
     try {
-      this.registration = await navigator.serviceWorker.register('/sw.js', {
-        scope: '/',
+      this.registration = await navigator.serviceWorker.register("/sw.js", {
+        scope: "/",
       });
-      console.log('Service Worker registered');
 
-      const existingSubscription = await this.registration.pushManager.getSubscription();
+      const existingSubscription =
+        await this.registration.pushManager.getSubscription();
       if (existingSubscription) {
         this.subscription = this.subscriptionToJSON(existingSubscription);
-        await this.sendSubscriptionToServer(existingSubscription);
+        await this.sendSubscriptionToServer(this.subscription);
       }
 
       return true;
     } catch (error) {
-      console.error('Failed to initialize push notifications:', error);
+      console.error("Failed to initialize push notifications:", error);
       return false;
     }
   }
 
   async requestPermission(): Promise<NotificationPermission> {
-    if (!('Notification' in window)) {
-      throw new Error('Notifications are not supported');
+    if (!this.isSupported()) {
+      throw new Error("Notifications are not supported");
     }
 
     return await Notification.requestPermission();
@@ -52,26 +70,33 @@ class PushNotificationService {
       return null;
     }
 
+    const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || "";
+    if (!vapidPublicKey) {
+      console.error("VAPID_PUBLIC_KEY is not set");
+      return null;
+    }
+
     const permission = await this.requestPermission();
-    if (permission !== 'granted') {
-      console.warn('Notification permission denied');
+    if (permission !== "granted") {
+      console.warn("Notification permission denied");
       return null;
     }
 
     try {
-      const subscription = await this.registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: this.urlBase64ToUint8Array(
-          process.env.VAPID_PUBLIC_KEY || '',
-        ),
-      });
+      const existing = await this.registration.pushManager.getSubscription();
+      const subscription =
+        existing ||
+        (await this.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: this.urlBase64ToUint8Array(vapidPublicKey),
+        }));
 
-      this.subscription = this.subscriptionToJSON(subscription as any);
+      this.subscription = this.subscriptionToJSON(subscription);
       await this.sendSubscriptionToServer(this.subscription);
 
       return this.subscription;
     } catch (error) {
-      console.error('Failed to subscribe to push notifications:', error);
+      console.error("Failed to subscribe to push notifications:", error);
       return null;
     }
   }
@@ -82,65 +107,57 @@ class PushNotificationService {
     }
 
     try {
-      const subscription = await this.registration.pushManager.getSubscription();
+      const subscription =
+        await this.registration.pushManager.getSubscription();
       if (subscription) {
         await subscription.unsubscribe();
-        this.subscription = null;
-
-        await fetch('/api/push/subscription', {
-          method: 'DELETE',
-        });
-
-        return true;
       }
+
+      this.subscription = null;
+      await fetch("/api/push/subscription", {
+        method: "DELETE",
+      });
+
+      return true;
     } catch (error) {
-      console.error('Failed to unsubscribe from push notifications:', error);
+      console.error("Failed to unsubscribe from push notifications:", error);
     }
 
     return false;
   }
 
-  getSubscription(): PushSubscription | null {
-    return this.subscription;
-  }
-
   private async sendSubscriptionToServer(subscription: PushSubscription) {
-    try {
-      await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(subscription),
-      });
-    } catch (error) {
-      console.error('Failed to send subscription to server:', error);
+    const response = await fetch("/api/push/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(subscription),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to send subscription to server");
     }
   }
 
   private subscriptionToJSON(
-    subscription: PushSubscription,
+    subscription: globalThis.PushSubscription,
   ): PushSubscription {
-    const key = (subscription as any).keys;
-    return {
-      endpoint: subscription.endpoint,
-      keys: {
-        p256dh: this.arrayBufferToBase64(key.p256dh),
-        auth: this.arrayBufferToBase64(key.auth),
-      },
-    };
-  }
+    const json = subscription.toJSON();
+    const endpoint = json.endpoint;
+    const p256dh = json.keys?.p256dh;
+    const auth = json.keys?.auth;
 
-  private arrayBufferToBase64(buffer: ArrayBuffer): string {
-    const bytes = new Uint8Array(buffer);
-    let binary = '';
-    for (let i = 0; i < bytes.byteLength; i++) {
-      binary += String.fromCharCode(bytes[i]);
+    if (!endpoint || !p256dh || !auth) {
+      throw new Error("Invalid push subscription");
     }
-    return btoa(binary);
+
+    return { endpoint, keys: { p256dh, auth } };
   }
 
   private urlBase64ToUint8Array(base64String: string): Uint8Array {
-    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding)
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
 
     const rawData = atob(base64);
     const outputArray = new Uint8Array(rawData.length);
@@ -153,4 +170,3 @@ class PushNotificationService {
 }
 
 export const pushNotificationService = new PushNotificationService();
-

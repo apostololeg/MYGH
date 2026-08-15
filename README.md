@@ -97,7 +97,8 @@ This starts both the backend server (port 3014) and frontend dev server (port 51
 1. Sign in with GitHub
 2. Browse your repositories
 3. Subscribe to repositories or specific workflows
-4. Receive notifications when builds start, complete, or fail
+4. In Settings, enable push notifications (browser permission prompt)
+5. Receive notifications when builds start, complete, or fail
 
 ## Project Structure
 

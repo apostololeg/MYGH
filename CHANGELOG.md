@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.3](https://github.com/apostololeg/MYGH/compare/v1.1.2...v1.1.3) (2026-08-15)
+
+
+### Bug Fixes
+
+* PushNotifications - Open PWA on click and use app icons ([a41aca4](https://github.com/apostololeg/MYGH/commit/a41aca4c996029516a0601287ad00b27e072233a))
+
 ### [1.1.2](https://github.com/apostololeg/MYGH/compare/v1.1.1...v1.1.2) (2026-08-15)
 
 

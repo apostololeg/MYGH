@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.2](https://github.com/apostololeg/MYGH/compare/v1.1.1...v1.1.2) (2026-08-15)
+
+
+### Features
+
+* RepoList - Add subscribe and unsubscribe all actions ([232601a](https://github.com/apostololeg/MYGH/commit/232601ad040d8a1e179efa1442ddb1386b496fd1))
+
 ### [1.1.1](https://github.com/apostololeg/MYGH/compare/v1.1.0...v1.1.1) (2026-08-15)
 
 

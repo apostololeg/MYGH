@@ -208,6 +208,18 @@ export default (_env, argv) => {
             to: `${paths.build}/logo.png`,
           },
           {
+            from: `${paths.root}/client/icon-192.png`,
+            to: `${paths.build}/icon-192.png`,
+          },
+          {
+            from: `${paths.root}/client/icon-512.png`,
+            to: `${paths.build}/icon-512.png`,
+          },
+          {
+            from: `${paths.root}/client/manifest.json`,
+            to: `${paths.build}/manifest.json`,
+          },
+          {
             from: `${paths.src}/sw.js`,
             to: `${paths.build}/sw.js`,
           },

@@ -6,6 +6,17 @@ import {
 
 export { getPushSubscription };
 
+function publicOrigin() {
+  const raw = process.env.FRONTEND_URL || process.env.BACKEND_URL || "";
+  return raw.replace(/\/$/, "");
+}
+
+function publicAssetUrl(pathname) {
+  const origin = publicOrigin();
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return origin ? `${origin}${path}` : path;
+}
+
 webpush.setVapidDetails(
   process.env.VAPID_SUBJECT || "mailto:admin@example.com",
   process.env.VAPID_PUBLIC_KEY || "",
@@ -29,11 +40,11 @@ export async function sendPushNotification(userId, notification) {
       JSON.stringify({
         title: getNotificationTitle(notification),
         body: getNotificationBody(notification),
-        icon: "/logo.png",
-        badge: "/logo.png",
+        icon: publicAssetUrl("/icon-192.png"),
+        badge: publicAssetUrl("/icon-192.png"),
         data: {
-          url: notification.url,
           ...notification,
+          url: "/",
         },
       }),
     );

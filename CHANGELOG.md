@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.4](https://github.com/apostololeg/MYGH/compare/v1.1.3...v1.1.4) (2026-08-15)
+
+
+### Features
+
+* show date started; fix header styles ([b65ed25](https://github.com/apostololeg/MYGH/commit/b65ed25285e9fb759b9fbe838402a1c73c1eaba7))
+
+
+### Bug Fixes
+
+* group heading padding ([11f3e0a](https://github.com/apostololeg/MYGH/commit/11f3e0aa7fe3942cb34a8143fde775159f92c843))
+
 ### [1.1.3](https://github.com/apostololeg/MYGH/compare/v1.1.2...v1.1.3) (2026-08-15)
 
 

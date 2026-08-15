@@ -201,7 +201,12 @@ function RunCard({ run }: { run: WorkflowRun }) {
             {duration && ` · ${duration}`}
           </>
         )}
-        {!pending && !isToday && duration}
+        {!pending && !isToday && (
+          <>
+            <DateTime value={startedAt} format="HH:mm" />
+            {duration && ` · ${duration}`}
+          </>
+        )}
       </CardDescription>
     </LinkCard>
   );

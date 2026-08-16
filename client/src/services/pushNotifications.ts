@@ -35,13 +35,24 @@ class PushNotificationService {
     }
 
     try {
-      this.registration = await navigator.serviceWorker.register("/sw.js", {
+      await navigator.serviceWorker.register("/sw.js", {
         scope: "/",
       });
+      this.registration = await navigator.serviceWorker.ready;
 
       const existingSubscription =
         await this.registration.pushManager.getSubscription();
       if (existingSubscription) {
+        const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || "";
+        if (
+          vapidPublicKey &&
+          !this.applicationServerKeysMatch(existingSubscription, vapidPublicKey)
+        ) {
+          await existingSubscription.unsubscribe();
+          this.subscription = null;
+          return true;
+        }
+
         this.subscription = this.subscriptionToJSON(existingSubscription);
         await this.sendSubscriptionToServer(this.subscription);
       }
@@ -83,20 +94,14 @@ class PushNotificationService {
     }
 
     try {
-      const existing = await this.registration.pushManager.getSubscription();
-      const subscription =
-        existing ||
-        (await this.registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: this.urlBase64ToUint8Array(vapidPublicKey),
-        }));
-
+      const subscription = await this.subscribePushManager(vapidPublicKey);
       this.subscription = this.subscriptionToJSON(subscription);
       await this.sendSubscriptionToServer(this.subscription);
 
       return this.subscription;
     } catch (error) {
       console.error("Failed to subscribe to push notifications:", error);
+      this.subscription = null;
       return null;
     }
   }
@@ -124,6 +129,75 @@ class PushNotificationService {
     }
 
     return false;
+  }
+
+  private async subscribePushManager(
+    vapidPublicKey: string,
+  ): Promise<globalThis.PushSubscription> {
+    const applicationServerKey = this.urlBase64ToUint8Array(vapidPublicKey);
+    const options: PushSubscriptionOptionsInit = {
+      userVisibleOnly: true,
+      applicationServerKey,
+    };
+
+    let existing = await this.registration!.pushManager.getSubscription();
+    if (
+      existing &&
+      !this.applicationServerKeysMatch(existing, vapidPublicKey)
+    ) {
+      await existing.unsubscribe();
+      existing = null;
+    }
+
+    if (existing) {
+      return existing;
+    }
+
+    try {
+      return await this.registration!.pushManager.subscribe(options);
+    } catch (error) {
+      if (!this.isPushServiceError(error)) {
+        throw error;
+      }
+
+      const leftover = await this.registration!.pushManager.getSubscription();
+      if (leftover) {
+        await leftover.unsubscribe();
+      }
+
+      return await this.registration!.pushManager.subscribe(options);
+    }
+  }
+
+  private applicationServerKeysMatch(
+    subscription: globalThis.PushSubscription,
+    vapidPublicKey: string,
+  ): boolean {
+    const existingKey = subscription.options.applicationServerKey;
+    if (!existingKey) {
+      return false;
+    }
+
+    const existing = new Uint8Array(existingKey);
+    const expected = this.urlBase64ToUint8Array(vapidPublicKey);
+    if (existing.byteLength !== expected.byteLength) {
+      return false;
+    }
+
+    return existing.every((byte, index) => byte === expected[index]);
+  }
+
+  private isPushServiceError(error: unknown): boolean {
+    if (!(error instanceof Error)) {
+      return false;
+    }
+
+    const message = error.message.toLowerCase();
+    return (
+      error.name === "AbortError" ||
+      message.includes("push service error") ||
+      message.includes("registration failed")
+    );
   }
 
   private async sendSubscriptionToServer(subscription: PushSubscription) {

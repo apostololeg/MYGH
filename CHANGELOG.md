@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.5](https://github.com/apostololeg/MYGH/compare/v1.1.4...v1.1.5) (2026-08-16)
+
+
+### Bug Fixes
+
+* PushNotifications - Recover desktop subscribe after VAPID mismatch ([61db17f](https://github.com/apostololeg/MYGH/commit/61db17ff6c75cffaeea10bdcb1b4de7c9391eee9))
+
 ### [1.1.4](https://github.com/apostololeg/MYGH/compare/v1.1.3...v1.1.4) (2026-08-15)
 
 

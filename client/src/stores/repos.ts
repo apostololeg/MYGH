@@ -104,7 +104,7 @@ export function useRepos(owners: string[]) {
 
   return {
     repos: cached ? cache[key] : [],
-    loading: owners.length > 0 && !cached && !readyKeys.has(key),
+    loading: owners.length > 0 && (loading || (!cached && !readyKeys.has(key))),
   };
 }
 

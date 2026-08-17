@@ -233,11 +233,11 @@ export default function RepoList() {
     );
   }
 
-  if (loading) {
-    return <LoadingState>Loading repositories...</LoadingState>;
-  }
-
   if (repos.length === 0) {
+    if (loading) {
+      return <LoadingState>Loading repositories...</LoadingState>;
+    }
+
     return (
       <AssistiveText>No repositories for the selected owners.</AssistiveText>
     );
@@ -253,7 +253,7 @@ export default function RepoList() {
     : null;
 
   return (
-    <div className={S.repoList}>
+    <div className={cn(S.repoList, loading && S.isReloading)}>
       {groupedRepos.map((group) => {
         const groupStates = group.repos.map((repo) =>
           getSubscriptionState(

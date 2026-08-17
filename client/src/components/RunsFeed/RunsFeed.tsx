@@ -319,7 +319,9 @@ export default function RunsFeed() {
   };
 
   return (
-    <div className={S.runsFeed}>
+    <div
+      className={cn(S.runsFeed, loading && runs.length > 0 && S.isReloading)}
+    >
       {error && <AssistiveText variant="danger">{error}</AssistiveText>}
 
       {subsLoading && <LoadingState>Loading subscriptions...</LoadingState>}

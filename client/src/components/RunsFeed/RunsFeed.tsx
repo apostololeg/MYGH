@@ -21,10 +21,45 @@ import { useSubscriptions } from "../../stores/subscriptions";
 const POLL_MS = 45_000;
 const MS_PER_DAY = 86_400_000;
 const INITIAL_DAY_LIMIT = 1;
+const STORAGE_KEY = "mygh:runs";
 
 const refreshListeners = new Set<() => void>();
 let refreshImpl: (() => void) | null = null;
-let refreshLoading = false;
+let refreshLoading = true;
+
+function isWorkflowRun(value: unknown): value is WorkflowRun {
+  if (!value || typeof value !== "object") return false;
+  const run = value as WorkflowRun;
+  return (
+    typeof run.id === "number" &&
+    typeof run.name === "string" &&
+    typeof run.status === "string" &&
+    typeof run.html_url === "string" &&
+    typeof run.repo === "string" &&
+    typeof run.created_at === "string" &&
+    typeof run.updated_at === "string"
+  );
+}
+
+function loadCachedRuns(): WorkflowRun[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.every(isWorkflowRun)) return [];
+    return parsed;
+  } catch {
+    return [];
+  }
+}
+
+function persistCachedRuns(runs: WorkflowRun[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+  } catch {
+    // quota / private mode
+  }
+}
 
 function emitRefreshState() {
   refreshListeners.forEach((fn) => fn());
@@ -214,7 +249,7 @@ function RunCard({ run }: { run: WorkflowRun }) {
 
 export default function RunsFeed() {
   const { subscriptions, loading: subsLoading } = useSubscriptions();
-  const [runs, setRuns] = useState<WorkflowRun[]>([]);
+  const [runs, setRuns] = useState<WorkflowRun[]>(loadCachedRuns);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -228,6 +263,7 @@ export default function RunsFeed() {
 
       if (!hasSubscriptions) {
         setRuns([]);
+        persistCachedRuns([]);
         setError(null);
         setLoading(false);
         setExhausted(true);
@@ -240,7 +276,11 @@ export default function RunsFeed() {
       const since = startOfYesterdayIso();
       try {
         const data = await fetchLatestRuns({ since });
-        setRuns((prev) => (silent ? mergeRuns(data, prev, since) : data));
+        setRuns((prev) => {
+          const next = silent ? mergeRuns(data, prev, since) : data;
+          persistCachedRuns(next);
+          return next;
+        });
         setError(null);
         if (!silent) {
           setVisibleDayLimit(INITIAL_DAY_LIMIT);
@@ -301,6 +341,7 @@ export default function RunsFeed() {
         return;
       }
       const merged = mergeRuns(more, runs);
+      persistCachedRuns(merged);
       setRuns(merged);
       const next = groupRunsByDay(merged).find(
         (group) => group.days > visibleDayLimit,
@@ -324,7 +365,9 @@ export default function RunsFeed() {
     >
       {error && <AssistiveText variant="danger">{error}</AssistiveText>}
 
-      {subsLoading && <LoadingState>Loading subscriptions...</LoadingState>}
+      {subsLoading && runs.length === 0 && (
+        <LoadingState>Loading subscriptions...</LoadingState>
+      )}
 
       {!subsLoading && !hasSubscriptions && (
         <AssistiveText>

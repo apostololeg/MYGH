@@ -1,12 +1,50 @@
 import AppHeader from "../components/AppHeader";
-import { H2 } from "@homecode/ui";
+import { Button, H2, Toggle } from "@homecode/ui";
 import OrgPicker from "../components/OrgPicker/OrgPicker";
+import { Play } from "lucide-react";
 import PushNotifications from "../components/PushNotifications/PushNotifications";
 import S from "./Settings.styl";
 import cn from "classnames";
+import { previewBuildSound } from "../services/buildSounds";
 import shared from "../styles/shared.styl";
+import { useSoundSettings } from "../stores/soundSettings";
+
+function SoundRow({
+  label,
+  checked,
+  onToggle,
+  outcome,
+}: {
+  label: string;
+  checked: boolean;
+  onToggle: () => void;
+  outcome: "success" | "failure";
+}) {
+  return (
+    <div className={S.soundRow}>
+      <Toggle size="s" label={label} checked={checked} onChange={onToggle} />
+      <Button
+        type="button"
+        size="s"
+        round
+        square
+        title={`Preview ${label.toLowerCase()}`}
+        onClick={() => previewBuildSound(outcome)}
+      >
+        <Play size={14} />
+      </Button>
+    </div>
+  );
+}
 
 export default function Settings() {
+  const {
+    playSuccessSound,
+    playFailureSound,
+    setPlaySuccessSound,
+    setPlayFailureSound,
+  } = useSoundSettings();
+
   return (
     <div className={shared.dashboard}>
       <AppHeader />
@@ -15,6 +53,21 @@ export default function Settings() {
         <OrgPicker />
         <H2 anchor={false}>Notifications</H2>
         <PushNotifications />
+        <H2 anchor={false}>Sounds</H2>
+        <div className={S.soundToggles}>
+          <SoundRow
+            label="Play successful build sound"
+            checked={playSuccessSound}
+            onToggle={() => setPlaySuccessSound(!playSuccessSound)}
+            outcome="success"
+          />
+          <SoundRow
+            label="Play failed build sound"
+            checked={playFailureSound}
+            onToggle={() => setPlayFailureSound(!playFailureSound)}
+            outcome="failure"
+          />
+        </div>
       </main>
     </div>
   );

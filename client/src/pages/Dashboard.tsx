@@ -13,6 +13,7 @@ import { useAuth } from "../stores/auth";
 import { usePath } from "../utils/router";
 import { useReposRefresh } from "../stores/repos";
 import { useSubscriptions } from "../stores/subscriptions";
+import { playBuildOutcome } from "../services/buildSounds";
 import { websocketService } from "../services/websocket";
 
 function PanelScroll({ children }: { children: React.ReactNode }) {
@@ -74,8 +75,17 @@ export default function Dashboard() {
     websocketService.connect();
     pushNotificationService.initialize();
 
-    const onWorkflowRun = (message: { type: string }) => {
+    const onWorkflowRun = (message: {
+      type: string;
+      event?: string;
+      runId?: number;
+      status?: string;
+      conclusion?: string | null;
+    }) => {
       console.log("Workflow update:", message);
+      if (message.runId != null) {
+        playBuildOutcome(message);
+      }
       refresh();
     };
     websocketService.on("workflow_run", onWorkflowRun);

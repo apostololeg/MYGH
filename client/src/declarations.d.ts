@@ -10,4 +10,9 @@ declare module "*.styl" {
   export default classes;
 }
 
+declare module "*.mp3" {
+  const src: string;
+  export default src;
+}
+
 declare module "*.styl?global";

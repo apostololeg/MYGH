@@ -160,7 +160,7 @@ export default (_env, argv) => {
           ],
         },
         {
-          test: /\.(woff|woff2|eot|ttf|png|jpg)$/,
+          test: /\.(woff|woff2|eot|ttf|png|jpg|mp3)$/,
           type: "asset/resource",
         },
       ],

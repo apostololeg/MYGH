@@ -14,8 +14,9 @@ import LoadingState from "../LoadingState";
 import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
 import S from "./RunsFeed.styl";
 import { cn } from "../../utils/cn";
-import { isPendingRun } from "../../utils/runStatus";
+import { isPendingRun, statusTone } from "../../utils/runStatus";
 import shared from "../../styles/shared.styl";
+import { playBuildOutcome } from "../../services/buildSounds";
 import { useSubscriptions } from "../../stores/subscriptions";
 
 const POLL_MS = 45_000;
@@ -135,6 +136,18 @@ function groupRunsByDay(runs: WorkflowRun[]): DayGroup[] {
   }
 
   return [...groups.values()].sort((a, b) => a.days - b.days);
+}
+
+function notifyCompletedTransitions(prev: WorkflowRun[], next: WorkflowRun[]) {
+  const prevById = new Map(prev.map((run) => [run.id, run]));
+  for (const run of next) {
+    const old = prevById.get(run.id);
+    if (!old || !isPendingRun(old) || isPendingRun(run)) continue;
+    const tone = statusTone(run);
+    if (tone === "success" || tone === "failure") {
+      playBuildOutcome(run);
+    }
+  }
 }
 
 function mergeRuns(
@@ -278,6 +291,7 @@ export default function RunsFeed() {
         const data = await fetchLatestRuns({ since });
         setRuns((prev) => {
           const next = silent ? mergeRuns(data, prev, since) : data;
+          if (silent) notifyCompletedTransitions(prev, next);
           persistCachedRuns(next);
           return next;
         });

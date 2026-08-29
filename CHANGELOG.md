@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.2.0](https://github.com/apostololeg/MYGH/compare/v1.1.5...v1.2.0) (2026-08-29)
+
+
+### Features
+
+* Settings - Add build success and fail sounds ([50dadd9](https://github.com/apostololeg/MYGH/commit/50dadd99123c0f7ff871a9d5f5493ac32101616e))
+
+
+### Bug Fixes
+
+* RunsFeed - Keep lists visible on reload ([d847c04](https://github.com/apostololeg/MYGH/commit/d847c04a0c0271d386f4d0a16bf718bff058833b))
+* RunsFeed - Show cached actions on reload ([7236e24](https://github.com/apostololeg/MYGH/commit/7236e241f0851e9df6faec361dc1ac37ea460f90))
+
 ### [1.1.5](https://github.com/apostololeg/MYGH/compare/v1.1.4...v1.1.5) (2026-08-16)
 
 

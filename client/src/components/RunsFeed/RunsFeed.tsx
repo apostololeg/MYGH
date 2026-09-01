@@ -25,8 +25,23 @@ const INITIAL_DAY_LIMIT = 1;
 const STORAGE_KEY = "mygh:runs";
 
 const refreshListeners = new Set<() => void>();
-let refreshImpl: (() => void) | null = null;
+const runListeners = new Set<(runs: WorkflowRun[]) => void>();
+let refreshImpl: ((silent?: boolean) => void) | null = null;
 let refreshLoading = true;
+let runsCache: WorkflowRun[] = [];
+
+export type WorkflowRunNotice = {
+  id?: number;
+  runId?: number;
+  event?: string;
+  status?: string;
+  conclusion?: string | null;
+  owner?: string;
+  repo?: string;
+  workflowName?: string;
+  url?: string;
+  createdAt?: number;
+};
 
 function isWorkflowRun(value: unknown): value is WorkflowRun {
   if (!value || typeof value !== "object") return false;
@@ -62,6 +77,14 @@ function persistCachedRuns(runs: WorkflowRun[]) {
   }
 }
 
+runsCache = loadCachedRuns();
+
+function publishRuns(next: WorkflowRun[]) {
+  runsCache = next;
+  persistCachedRuns(next);
+  runListeners.forEach((fn) => fn(next));
+}
+
 function emitRefreshState() {
   refreshListeners.forEach((fn) => fn());
 }
@@ -77,10 +100,86 @@ export function useRunsRefresh() {
     };
   }, []);
 
+  const refresh = useCallback((silent?: boolean) => {
+    refreshImpl?.(silent);
+  }, []);
+
   return {
-    refresh: () => refreshImpl?.(),
+    refresh,
     loading: refreshLoading,
   };
+}
+
+function noticeStatus(notice: WorkflowRunNotice) {
+  if (notice.status) return notice.status;
+  if (notice.event === "started") return "in_progress";
+  if (notice.event === "completed" || notice.event === "failed") {
+    return "completed";
+  }
+  return undefined;
+}
+
+function noticeConclusion(notice: WorkflowRunNotice) {
+  if (notice.conclusion != null) return notice.conclusion;
+  if (notice.event === "completed") return "success";
+  if (notice.event === "failed") return "failure";
+  return null;
+}
+
+export function applyWorkflowRunNotification(notice: WorkflowRunNotice) {
+  const runId = notice.runId ?? notice.id;
+  if (runId != null) {
+    playBuildOutcome({ ...notice, runId });
+  }
+  publishRuns(patchRunsFromNotice(runsCache, notice));
+}
+
+function patchRunsFromNotice(
+  prev: WorkflowRun[],
+  notice: WorkflowRunNotice,
+): WorkflowRun[] {
+  const runId = Number(notice.runId ?? notice.id);
+  if (!Number.isFinite(runId)) return prev;
+
+  const status = noticeStatus(notice);
+  const conclusion = noticeConclusion(notice);
+  const now = new Date().toISOString();
+  const existing = prev.find((run) => run.id === runId);
+
+  if (existing) {
+    return mergeRuns(
+      [
+        {
+          ...existing,
+          ...(status ? { status } : {}),
+          conclusion,
+          updated_at: now,
+        },
+      ],
+      prev,
+    );
+  }
+
+  if (!status) return prev;
+
+  return mergeRuns(
+    [
+      {
+        id: runId,
+        name: notice.workflowName || "Workflow",
+        status,
+        conclusion,
+        html_url: notice.url || "",
+        repo:
+          notice.owner && notice.repo ? `${notice.owner}/${notice.repo}` : "",
+        created_at: notice.createdAt
+          ? new Date(notice.createdAt).toISOString()
+          : now,
+        updated_at: now,
+      },
+    ],
+    prev,
+  );
 }
 
 function runTimestamp(run: WorkflowRun) {
@@ -167,6 +266,8 @@ function mergeRuns(
   }
 
   for (const run of incoming) {
+    const prev = byId.get(run.id);
+    if (prev && !isPendingRun(prev) && isPendingRun(run)) continue;
     byId.set(run.id, run);
   }
 
@@ -262,7 +363,7 @@ function RunCard({ run }: { run: WorkflowRun }) {
 
 export default function RunsFeed() {
   const { subscriptions, loading: subsLoading } = useSubscriptions();
-  const [runs, setRuns] = useState<WorkflowRun[]>(loadCachedRuns);
+  const [runs, setRuns] = useState<WorkflowRun[]>(() => runsCache);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -275,8 +376,7 @@ export default function RunsFeed() {
       if (subsLoading) return;
 
       if (!hasSubscriptions) {
-        setRuns([]);
-        persistCachedRuns([]);
+        publishRuns([]);
         setError(null);
         setLoading(false);
         setExhausted(true);
@@ -289,12 +389,10 @@ export default function RunsFeed() {
       const since = startOfYesterdayIso();
       try {
         const data = await fetchLatestRuns({ since });
-        setRuns((prev) => {
-          const next = silent ? mergeRuns(data, prev, since) : data;
-          if (silent) notifyCompletedTransitions(prev, next);
-          persistCachedRuns(next);
-          return next;
-        });
+        const prev = runsCache;
+        const next = silent ? mergeRuns(data, prev, since) : data;
+        if (silent) notifyCompletedTransitions(prev, next);
+        publishRuns(next);
         setError(null);
         if (!silent) {
           setVisibleDayLimit(INITIAL_DAY_LIMIT);
@@ -317,8 +415,17 @@ export default function RunsFeed() {
   }, [loadRuns]);
 
   useEffect(() => {
-    refreshImpl = () => {
-      void loadRuns();
+    const onChange = (next: WorkflowRun[]) => setRuns(next);
+    runListeners.add(onChange);
+    setRuns(runsCache);
+    return () => {
+      runListeners.delete(onChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    refreshImpl = (silent?: boolean) => {
+      void loadRuns(silent === true);
     };
     return () => {
       refreshImpl = null;
@@ -354,9 +461,8 @@ export default function RunsFeed() {
         setExhausted(true);
         return;
       }
-      const merged = mergeRuns(more, runs);
-      persistCachedRuns(merged);
-      setRuns(merged);
+      const merged = mergeRuns(more, runsCache);
+      publishRuns(merged);
       const next = groupRunsByDay(merged).find(
         (group) => group.days > visibleDayLimit,
       );

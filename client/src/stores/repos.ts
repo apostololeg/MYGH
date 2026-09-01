@@ -108,6 +108,59 @@ export function useRepos(owners: string[]) {
   };
 }
 
+export function applyRepoLatestRun(notice: {
+  owner?: string;
+  repo?: string;
+  workflowName?: string;
+  status?: string;
+  conclusion?: string | null;
+  event?: string;
+  url?: string;
+}) {
+  if (!notice.owner || !notice.repo) return;
+
+  const status =
+    notice.status ||
+    (notice.event === "started"
+      ? "in_progress"
+      : notice.event === "completed" || notice.event === "failed"
+        ? "completed"
+        : undefined);
+  if (!status) return;
+
+  const conclusion =
+    notice.conclusion ??
+    (notice.event === "completed"
+      ? "success"
+      : notice.event === "failed"
+        ? "failure"
+        : null);
+  const updatedAt = new Date().toISOString();
+  let changed = false;
+  const next: ReposCache = {};
+
+  for (const [key, repos] of Object.entries(cache)) {
+    next[key] = repos.map((repo) => {
+      if (repo.owner.login !== notice.owner || repo.name !== notice.repo) {
+        return repo;
+      }
+      changed = true;
+      return {
+        ...repo,
+        latestRun: {
+          name: notice.workflowName || repo.latestRun?.name || "Workflow",
+          status,
+          conclusion,
+          updatedAt,
+          htmlUrl: notice.url || repo.latestRun?.htmlUrl || "",
+        },
+      };
+    });
+  }
+
+  if (changed) persist(next);
+}
+
 export function useReposRefresh() {
   useStoreTick();
 

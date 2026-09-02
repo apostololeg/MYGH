@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.2.2](https://github.com/apostololeg/MYGH/compare/v1.2.1...v1.2.2) (2026-09-02)
+
+
+### Bug Fixes
+
+* SessionStore - Persist sessions across logout and deploys ([b409756](https://github.com/apostololeg/MYGH/commit/b4097562d0de84aa4bbcfabbed4187c606caa6d8))
+
 ### [1.2.1](https://github.com/apostololeg/MYGH/compare/v1.2.0...v1.2.1) (2026-09-01)
 
 

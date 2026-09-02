@@ -11,7 +11,10 @@ import authRoutes from "./routes/auth.js";
 import githubRoutes from "./routes/github.js";
 import subscriptionRoutes from "./routes/subscriptions.js";
 import webhookRoutes from "./routes/webhooks.js";
+import { FileSessionStore } from "./services/sessionStore.js";
 import { setupWebSocket } from "./websocket.js";
+
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,17 +46,18 @@ if (frontendUrl) {
   });
 }
 
-const sessionStore = new session.MemoryStore();
+const sessionStore = new FileSessionStore();
 const sessionMiddleware = session({
   store: sessionStore,
   secret: process.env.SESSION_SECRET || "change-this-secret",
   resave: false,
+  rolling: true,
   saveUninitialized: false,
   cookie: {
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
     sameSite: "lax",
-    maxAge: 24 * 60 * 60 * 1000,
+    maxAge: SESSION_MAX_AGE_MS,
   },
 });
 

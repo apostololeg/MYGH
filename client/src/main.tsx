@@ -5,6 +5,7 @@ import { ThemeProvider } from "@homecode/ui";
 import "./styles/global.styl?global";
 import App from "./App";
 import "./services/analytics";
+import "./services/pushInbox";
 import { ACTIVE_COLOR, getThemeConfig } from "./theme";
 
 const rootElement = document.getElementById("app-root");

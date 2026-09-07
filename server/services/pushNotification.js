@@ -42,10 +42,7 @@ export async function sendPushNotification(userId, notification) {
         body: getNotificationBody(notification),
         icon: publicAssetUrl("/icon-192.png"),
         badge: publicAssetUrl("/icon-192.png"),
-        data: {
-          ...notification,
-          url: "/",
-        },
+        data: notification,
       }),
     );
   } catch (error) {

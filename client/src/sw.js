@@ -1,4 +1,6 @@
 const APP_PATH = "/";
+const INBOX_CACHE = "mygh-push-inbox";
+const INBOX_URL = "/__push_inbox";
 
 function absoluteUrl(pathOrUrl) {
   return new URL(pathOrUrl || APP_PATH, self.location.origin).href;
@@ -16,6 +18,53 @@ function inScopeUrl(pathOrUrl) {
   return absoluteUrl(APP_PATH);
 }
 
+function noticeFromData(data) {
+  const notice = data?.data && typeof data.data === "object" ? data.data : data;
+  if (!notice || typeof notice !== "object") return null;
+  return { type: "workflow_run", ...notice };
+}
+
+async function readInbox() {
+  try {
+    const cache = await caches.open(INBOX_CACHE);
+    const res = await cache.match(INBOX_URL);
+    if (!res) return [];
+    const parsed = await res.json();
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeInbox(notices) {
+  const cache = await caches.open(INBOX_CACHE);
+  await cache.put(
+    INBOX_URL,
+    new Response(JSON.stringify(notices.slice(-20)), {
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+async function saveNotice(notice) {
+  if (!notice) return;
+  const runId = notice.runId ?? notice.id;
+  const prev = await readInbox();
+  const next = prev.filter((item) => (item.runId ?? item.id) !== runId);
+  next.push(notice);
+  await writeInbox(next);
+}
+
+async function postToClients(payload) {
+  const clientList = await self.clients.matchAll({
+    type: "window",
+    includeUncontrolled: true,
+  });
+  for (const client of clientList) {
+    client.postMessage(payload);
+  }
+}
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -26,27 +75,22 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
+  const notice = noticeFromData(data);
   const title = data.title || "GitHub Actions";
   const options = {
     body: data.body || "Build status updated",
     icon: absoluteUrl(data.icon || "/icon-192.png"),
     badge: absoluteUrl(data.badge || "/icon-192.png"),
-    data: data.data || {},
-    tag: `workflow-${data.data?.runId || Date.now()}`,
+    data: notice || {},
+    tag: `workflow-${notice?.runId || Date.now()}`,
     requireInteraction: false,
   };
 
   event.waitUntil(
     Promise.all([
+      saveNotice(notice),
       self.registration.showNotification(title, options),
-      self.clients
-        .matchAll({ type: "window", includeUncontrolled: true })
-        .then((clientList) => {
-          const payload = { type: "workflow_run", ...data.data };
-          for (const client of clientList) {
-            client.postMessage(payload);
-          }
-        }),
+      notice ? postToClients(notice) : Promise.resolve(),
     ]),
   );
 });
@@ -54,23 +98,43 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const url = inScopeUrl(event.notification.data?.url);
+  const notice = noticeFromData(event.notification.data);
+  const url = inScopeUrl("/");
 
   event.waitUntil(
-    clients
-      .matchAll({ type: "window", includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if (
-            new URL(client.url).origin === self.location.origin &&
-            "focus" in client
-          ) {
-            return client.focus();
-          }
+    (async () => {
+      await saveNotice(notice);
+
+      const clientList = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const client of clientList) {
+        if (
+          new URL(client.url).origin === self.location.origin &&
+          "focus" in client
+        ) {
+          if (notice) client.postMessage(notice);
+          return client.focus();
         }
-        if (clients.openWindow) {
-          return clients.openWindow(url);
-        }
-      }),
+      }
+
+      if (!self.clients.openWindow) return;
+      const opened = await self.clients.openWindow(url);
+      if (opened && notice) opened.postMessage(notice);
+    })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "GET_PENDING_WORKFLOW_RUNS") return;
+
+  event.waitUntil(
+    readInbox().then((notices) => {
+      event.source?.postMessage({
+        type: "PENDING_WORKFLOW_RUNS",
+        notices,
+      });
+    }),
   );
 });

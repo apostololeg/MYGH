@@ -17,6 +17,7 @@ import { cn } from "../../utils/cn";
 import { isPendingRun, statusTone } from "../../utils/runStatus";
 import shared from "../../styles/shared.styl";
 import { playBuildOutcome } from "../../services/buildSounds";
+import { setPushNoticeHandler } from "../../services/pushInbox";
 import { useSubscriptions } from "../../stores/subscriptions";
 
 const POLL_MS = 45_000;
@@ -133,6 +134,8 @@ export function applyWorkflowRunNotification(notice: WorkflowRunNotice) {
   }
   publishRuns(patchRunsFromNotice(runsCache, notice));
 }
+
+setPushNoticeHandler(applyWorkflowRunNotification);
 
 function patchRunsFromNotice(
   prev: WorkflowRun[],
@@ -261,7 +264,7 @@ function mergeRuns(
   for (const run of prev) {
     const ts = Date.parse(runTimestamp(run));
     const inWindow = !Number.isNaN(sinceMs) && ts >= sinceMs;
-    if (inWindow && !incomingIds.has(run.id)) continue;
+    if (inWindow && !incomingIds.has(run.id) && !isPendingRun(run)) continue;
     byId.set(run.id, run);
   }
 
@@ -390,7 +393,7 @@ export default function RunsFeed() {
       try {
         const data = await fetchLatestRuns({ since });
         const prev = runsCache;
-        const next = silent ? mergeRuns(data, prev, since) : data;
+        const next = mergeRuns(data, prev, since);
         if (silent) notifyCompletedTransitions(prev, next);
         publishRuns(next);
         setError(null);

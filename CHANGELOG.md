@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.3.0](https://github.com/apostololeg/MYGH/compare/v1.2.2...v1.3.0) (2026-09-07)
+
+
+### Features
+
+* Settings - Add volume slider ([5fc37a1](https://github.com/apostololeg/MYGH/commit/5fc37a1367edbc60b8dac091df2c93fdcf7fc077))
+
+
+### Bug Fixes
+
+* Analytics - Send timeZone on events ([e74ac68](https://github.com/apostololeg/MYGH/commit/e74ac682a5270784b36b765dac80b769a5c654e8))
+
 ### [1.2.2](https://github.com/apostololeg/MYGH/compare/v1.2.1...v1.2.2) (2026-09-02)
 
 

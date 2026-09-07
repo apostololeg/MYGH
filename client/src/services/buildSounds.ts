@@ -7,6 +7,7 @@ const played = new Set<string>();
 
 function playUrl(url: string) {
   const audio = new Audio(url);
+  audio.volume = getSoundSettings().volume;
   void audio.play().catch(() => {
     // autoplay blocked until a user gesture
   });

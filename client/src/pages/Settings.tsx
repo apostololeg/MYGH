@@ -1,5 +1,5 @@
 import AppHeader from "../components/AppHeader";
-import { Button, H2, Toggle } from "@homecode/ui";
+import { Button, H2, Slider, Toggle } from "@homecode/ui";
 import OrgPicker from "../components/OrgPicker/OrgPicker";
 import { Play } from "lucide-react";
 import PushNotifications from "../components/PushNotifications/PushNotifications";
@@ -41,8 +41,10 @@ export default function Settings() {
   const {
     playSuccessSound,
     playFailureSound,
+    volume,
     setPlaySuccessSound,
     setPlayFailureSound,
+    setVolume,
   } = useSoundSettings();
 
   return (
@@ -66,6 +68,17 @@ export default function Settings() {
             checked={playFailureSound}
             onToggle={() => setPlayFailureSound(!playFailureSound)}
             outcome="failure"
+          />
+          <Slider
+            className={S.volumeSlider}
+            label="Volume"
+            min={0}
+            max={1}
+            step={0.01}
+            value={volume}
+            size="s"
+            aria-label="Volume level"
+            onChange={setVolume}
           />
         </div>
       </main>

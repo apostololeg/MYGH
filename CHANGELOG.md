@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.1](https://github.com/apostololeg/MYGH/compare/v1.3.0...v1.3.1) (2026-09-07)
+
+
+### Features
+
+* PushInbox - Persist workflow notices across app open ([3d70533](https://github.com/apostololeg/MYGH/commit/3d70533eff5fc02bda0663ef9a4b7ac32a38a45d))
+
 ## [1.3.0](https://github.com/apostololeg/MYGH/compare/v1.2.2...v1.3.0) (2026-09-07)
 
 

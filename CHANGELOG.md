@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.2](https://github.com/apostololeg/MYGH/compare/v1.3.1...v1.3.2) (2026-09-08)
+
+
+### Bug Fixes
+
+* AppModal - Add portal mount for Dialogue ([f7f6f27](https://github.com/apostololeg/MYGH/commit/f7f6f27b261a52dbdc8e268242257cb87767fd0c))
+
 ### [1.3.1](https://github.com/apostololeg/MYGH/compare/v1.3.0...v1.3.1) (2026-09-07)
 
 

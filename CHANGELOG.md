@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.4](https://github.com/apostololeg/MYGH/compare/v1.3.3...v1.3.4) (2026-09-09)
+
+
+### Features
+
+* RunsFeed - Show workflow name on run cards ([c6ee987](https://github.com/apostololeg/MYGH/commit/c6ee98711b925b2fc66865f3763825ae7306fb8a))
+
 ### [1.3.3](https://github.com/apostololeg/MYGH/compare/v1.3.2...v1.3.3) (2026-09-09)
 
 

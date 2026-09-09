@@ -49,6 +49,9 @@ function handleWorkflowRunEvent(payload) {
     conclusion,
     url: workflow_run.html_url,
     createdAt: new Date(workflow_run.created_at).getTime(),
+    updatedAt: Number.isFinite(new Date(workflow_run.updated_at).getTime())
+      ? new Date(workflow_run.updated_at).getTime()
+      : undefined,
   };
 
   notifyUsers(subscribers, notification);

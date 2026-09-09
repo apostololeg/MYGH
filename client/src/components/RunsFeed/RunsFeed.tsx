@@ -42,6 +42,7 @@ export type WorkflowRunNotice = {
   workflowName?: string;
   url?: string;
   createdAt?: number;
+  updatedAt?: number | string;
 };
 
 function isWorkflowRun(value: unknown): value is WorkflowRun {

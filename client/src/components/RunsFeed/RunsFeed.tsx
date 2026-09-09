@@ -346,7 +346,12 @@ function RunCard({ run }: { run: WorkflowRun }) {
       </div>
       <div className={S.runTitle}>{run.display_title || run.name}</div>
       <CardDescription>
-        <b>{run.head_branch && `${run.head_branch} · `}</b>
+        <b>
+          {run.display_title &&
+            run.name !== run.display_title &&
+            `${run.name} · `}
+          {run.head_branch && `${run.head_branch} · `}
+        </b>
         {pending && duration}
         {!pending && isToday && (
           <>

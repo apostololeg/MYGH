@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.5](https://github.com/apostololeg/MYGH/compare/v1.3.4...v1.3.5) (2026-09-11)
+
+
+### Bug Fixes
+
+* BuildSounds - Skip reload replay of last run ([b88840f](https://github.com/apostololeg/MYGH/commit/b88840f428aaced574e01a3e83c135eeb1ae3313))
+
 ### [1.3.4](https://github.com/apostololeg/MYGH/compare/v1.3.3...v1.3.4) (2026-09-09)
 
 

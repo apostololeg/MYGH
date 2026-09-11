@@ -3,8 +3,56 @@ import succeedUrl from "../assets/sounds/succeed.mp3";
 import { getSoundSettings } from "../stores/soundSettings";
 import { statusTone } from "../utils/runStatus";
 
-const played = new Set<string>();
+const STORAGE_KEY = "mygh:played-build-sounds";
+const MAX_PLAYED = 200;
 const MAX_SOUND_AGE_MS = 2 * 60 * 1000;
+
+type OutcomeInput = {
+  id?: number | string;
+  runId?: number | string;
+  event?: string;
+  status?: string;
+  conclusion?: string | null;
+  updated_at?: string;
+  updatedAt?: number | string;
+  completed_at?: string;
+  completedAt?: number | string;
+};
+
+function loadPlayed(): string[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((key): key is string => typeof key === "string");
+  } catch {
+    return [];
+  }
+}
+
+const playedOrder = loadPlayed();
+const played = new Set(playedOrder);
+
+function persistPlayed() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(playedOrder));
+  } catch {
+    // quota / private mode
+  }
+}
+
+function markPlayed(key: string): boolean {
+  if (played.has(key)) return false;
+  played.add(key);
+  playedOrder.push(key);
+  if (playedOrder.length > MAX_PLAYED) {
+    const drop = playedOrder.splice(0, playedOrder.length - MAX_PLAYED);
+    for (const old of drop) played.delete(old);
+  }
+  persistPlayed();
+  return true;
+}
 
 function playUrl(url: string) {
   const audio = new Audio(url);
@@ -18,12 +66,7 @@ export function previewBuildSound(outcome: "success" | "failure") {
   playUrl(outcome === "success" ? succeedUrl : failedUrl);
 }
 
-function outcomeTimestampMs(input: {
-  updated_at?: string;
-  updatedAt?: number | string;
-  completed_at?: string;
-  completedAt?: number | string;
-}): number | null {
+function outcomeTimestampMs(input: OutcomeInput): number | null {
   const raw =
     input.updated_at ??
     input.updatedAt ??
@@ -34,19 +77,9 @@ function outcomeTimestampMs(input: {
   return Number.isFinite(ms) ? ms : null;
 }
 
-export function playBuildOutcome(input: {
-  id?: number | string;
-  runId?: number | string;
-  event?: string;
-  status?: string;
-  conclusion?: string | null;
-  updated_at?: string;
-  updatedAt?: number | string;
-  completed_at?: string;
-  completedAt?: number | string;
-}) {
+function outcomeKey(input: OutcomeInput): string | null {
   const runId = input.runId ?? input.id;
-  if (runId == null) return;
+  if (runId == null) return null;
 
   const outcome =
     input.event === "completed"
@@ -60,11 +93,20 @@ export function playBuildOutcome(input: {
             })
           : null;
 
-  if (outcome !== "success" && outcome !== "failure") return;
+  if (outcome !== "success" && outcome !== "failure") return null;
+  return `${runId}:${outcome}`;
+}
 
-  const key = `${runId}:${outcome}`;
-  if (played.has(key)) return;
-  played.add(key);
+/** Mark a completed/failed run as already seen so reload/hydrate cannot replay it. */
+export function rememberBuildOutcome(input: OutcomeInput) {
+  const key = outcomeKey(input);
+  if (key) markPlayed(key);
+}
+
+export function playBuildOutcome(input: OutcomeInput) {
+  const key = outcomeKey(input);
+  if (!key) return;
+  if (!markPlayed(key)) return;
 
   const completedAt = outcomeTimestampMs(input);
   if (completedAt != null && Date.now() - completedAt > MAX_SOUND_AGE_MS) {
@@ -72,6 +114,7 @@ export function playBuildOutcome(input: {
   }
 
   const settings = getSoundSettings();
+  const outcome = key.endsWith(":failure") ? "failure" : "success";
   if (outcome === "success" && settings.playSuccessSound) {
     playUrl(succeedUrl);
   }

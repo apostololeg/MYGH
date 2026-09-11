@@ -16,7 +16,10 @@ import S from "./RunsFeed.styl";
 import { cn } from "../../utils/cn";
 import { isPendingRun, statusTone } from "../../utils/runStatus";
 import shared from "../../styles/shared.styl";
-import { playBuildOutcome } from "../../services/buildSounds";
+import {
+  playBuildOutcome,
+  rememberBuildOutcome,
+} from "../../services/buildSounds";
 import { setPushNoticeHandler } from "../../services/pushInbox";
 import { useSubscriptions } from "../../stores/subscriptions";
 
@@ -80,6 +83,9 @@ function persistCachedRuns(runs: WorkflowRun[]) {
 }
 
 runsCache = loadCachedRuns();
+for (const run of runsCache) {
+  rememberBuildOutcome(run);
+}
 
 function publishRuns(next: WorkflowRun[]) {
   runsCache = next;
@@ -128,10 +134,18 @@ function noticeConclusion(notice: WorkflowRunNotice) {
   return null;
 }
 
-export function applyWorkflowRunNotification(notice: WorkflowRunNotice) {
+export function applyWorkflowRunNotification(
+  notice: WorkflowRunNotice,
+  hydrate = false,
+) {
   const runId = notice.runId ?? notice.id;
   if (runId != null) {
-    playBuildOutcome({ ...notice, runId });
+    const payload = { ...notice, runId };
+    if (hydrate) {
+      rememberBuildOutcome(payload);
+    } else {
+      playBuildOutcome(payload);
+    }
   }
   publishRuns(patchRunsFromNotice(runsCache, notice));
 }
@@ -400,7 +414,11 @@ export default function RunsFeed() {
         const data = await fetchLatestRuns({ since });
         const prev = runsCache;
         const next = mergeRuns(data, prev, since);
-        if (silent) notifyCompletedTransitions(prev, next);
+        if (silent) {
+          notifyCompletedTransitions(prev, next);
+        } else {
+          for (const run of next) rememberBuildOutcome(run);
+        }
         publishRuns(next);
         setError(null);
         if (!silent) {

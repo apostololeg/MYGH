@@ -10,25 +10,25 @@ export type PushWorkflowNotice = {
 const INBOX_CACHE = "mygh-push-inbox";
 const INBOX_URL = "/__push_inbox";
 
-type NoticeHandler = (notice: PushWorkflowNotice) => void;
+type NoticeHandler = (notice: PushWorkflowNotice, hydrate?: boolean) => void;
 
 let handler: NoticeHandler | null = null;
-const queued: PushWorkflowNotice[] = [];
+const queued: { notice: PushWorkflowNotice; hydrate: boolean }[] = [];
 
-function applyNotice(notice: PushWorkflowNotice) {
+function applyNotice(notice: PushWorkflowNotice, hydrate = false) {
   if (!notice || (notice.type && notice.type !== "workflow_run")) return;
   if (!handler) {
-    queued.push(notice);
+    queued.push({ notice, hydrate });
     return;
   }
-  handler(notice);
+  handler(notice, hydrate);
   applyRepoLatestRun(notice);
 }
 
 export function setPushNoticeHandler(next: NoticeHandler) {
   handler = next;
   const pending = queued.splice(0);
-  for (const notice of pending) applyNotice(notice);
+  for (const item of pending) applyNotice(item.notice, item.hydrate);
   void ingestCachedInbox();
 }
 
@@ -38,7 +38,9 @@ export async function ingestCachedInbox() {
     const res = await cache.match(INBOX_URL);
     if (!res) return;
     const notices = await res.json();
-    if (Array.isArray(notices)) notices.forEach(applyNotice);
+    if (Array.isArray(notices)) {
+      notices.forEach((notice) => applyNotice(notice, true));
+    }
   } catch {
     // ignore
   }
@@ -52,7 +54,9 @@ function onMessage(event: MessageEvent) {
     return;
   }
   if (data.type === "PENDING_WORKFLOW_RUNS") {
-    (data.notices || []).forEach(applyNotice);
+    (data.notices || []).forEach((notice: PushWorkflowNotice) =>
+      applyNotice(notice, true),
+    );
   }
 }
 

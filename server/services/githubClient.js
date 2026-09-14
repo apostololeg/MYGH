@@ -306,6 +306,48 @@ export async function fetchLatestRuns(
   return collected;
 }
 
+function parseRepoRef(fullName) {
+  if (!fullName || typeof fullName !== "string") return null;
+  const [owner, repo] = fullName.split("/");
+  if (!owner || !repo) return null;
+  return { owner, repo };
+}
+
+export async function fetchRunsByIds(github, refs = []) {
+  const unique = new Map();
+  for (const ref of refs) {
+    const id = Number(ref?.id);
+    const parsed = parseRepoRef(ref?.repo);
+    if (!Number.isFinite(id) || id <= 0 || !parsed) continue;
+    unique.set(`${parsed.owner}/${parsed.repo}/${id}`, { ...parsed, id });
+  }
+
+  const runs = [];
+  const notFound = [];
+
+  await mapPool([...unique.values()], CONCURRENCY, async (target) => {
+    try {
+      const { data } = await github.rest.actions.getWorkflowRun({
+        owner: target.owner,
+        repo: target.repo,
+        run_id: target.id,
+      });
+      runs.push(toRunSummary(data));
+    } catch (error) {
+      if (error.status === 404) {
+        notFound.push(target.id);
+        return;
+      }
+      console.error(
+        `Failed to fetch run ${target.owner}/${target.repo}/${target.id}:`,
+        error.message,
+      );
+    }
+  });
+
+  return { runs, notFound };
+}
+
 async function collectRepoRuns(github, repo, { since, before }) {
   const collected = [];
   const sinceMs = since ? Date.parse(since) : NaN;

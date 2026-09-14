@@ -8,7 +8,11 @@ import {
   LinkCard,
 } from "@homecode/ui";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { WorkflowRun, fetchLatestRuns } from "../../services/github";
+import {
+  WorkflowRun,
+  fetchLatestRuns,
+  lookupWorkflowRuns,
+} from "../../services/github";
 
 import LoadingState from "../LoadingState";
 import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
@@ -17,6 +21,7 @@ import { cn } from "../../utils/cn";
 import { isPendingRun, statusTone } from "../../utils/runStatus";
 import shared from "../../styles/shared.styl";
 import {
+  enableLiveBuildSounds,
   playBuildOutcome,
   rememberBuildOutcome,
 } from "../../services/buildSounds";
@@ -33,6 +38,7 @@ const runListeners = new Set<(runs: WorkflowRun[]) => void>();
 let refreshImpl: ((silent?: boolean) => void) | null = null;
 let refreshLoading = true;
 let runsCache: WorkflowRun[] = [];
+let initialSyncDone = false;
 
 export type WorkflowRunNotice = {
   id?: number;
@@ -134,6 +140,24 @@ function noticeConclusion(notice: WorkflowRunNotice) {
   return null;
 }
 
+function noticeTimestamp(value: number | string | undefined, fallback: string) {
+  if (value == null || value === "") return fallback;
+  const ms = typeof value === "number" ? value : Date.parse(String(value));
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : fallback;
+}
+
+function repoFromHtmlUrl(url: string) {
+  try {
+    const path = new URL(url).pathname.split("/").filter(Boolean);
+    if (path[2] === "actions" && path[0] && path[1]) {
+      return `${path[0]}/${path[1]}`;
+    }
+  } catch {
+    // ignore
+  }
+  return "";
+}
+
 export function applyWorkflowRunNotification(
   notice: WorkflowRunNotice,
   hydrate = false,
@@ -163,6 +187,16 @@ function patchRunsFromNotice(
   const conclusion = noticeConclusion(notice);
   const now = new Date().toISOString();
   const existing = prev.find((run) => run.id === runId);
+  const nextStatus = status || existing?.status;
+
+  if (
+    existing &&
+    nextStatus &&
+    !isPendingRun(existing) &&
+    isPendingRun({ status: nextStatus, conclusion })
+  ) {
+    return prev;
+  }
 
   if (existing) {
     return mergeRuns(
@@ -171,7 +205,7 @@ function patchRunsFromNotice(
           ...existing,
           ...(status ? { status } : {}),
           conclusion,
-          updated_at: now,
+          updated_at: noticeTimestamp(notice.updatedAt, now),
         },
       ],
       prev,
@@ -190,10 +224,8 @@ function patchRunsFromNotice(
         html_url: notice.url || "",
         repo:
           notice.owner && notice.repo ? `${notice.owner}/${notice.repo}` : "",
-        created_at: notice.createdAt
-          ? new Date(notice.createdAt).toISOString()
-          : now,
-        updated_at: now,
+        created_at: noticeTimestamp(notice.createdAt, now),
+        updated_at: noticeTimestamp(notice.updatedAt, now),
       },
     ],
     prev,
@@ -413,12 +445,36 @@ export default function RunsFeed() {
       try {
         const data = await fetchLatestRuns({ since });
         const prev = runsCache;
-        const next = mergeRuns(data, prev, since);
-        if (silent) {
-          notifyCompletedTransitions(prev, next);
-        } else {
-          for (const run of next) rememberBuildOutcome(run);
+        const incomingIds = new Set(data.map((run) => run.id));
+        const stalePending = prev.flatMap((run) => {
+          if (!isPendingRun(run) || incomingIds.has(run.id)) return [];
+          const repo = run.repo || repoFromHtmlUrl(run.html_url);
+          return repo ? [{ id: run.id, repo }] : [];
+        });
+        let incoming = data;
+        let nextPrev = prev;
+        if (stalePending.length > 0) {
+          try {
+            const { runs, notFound } = await lookupWorkflowRuns(
+              stalePending.slice(0, 30),
+            );
+            incoming = [...data, ...runs];
+            if (notFound.length > 0) {
+              const drop = new Set(notFound);
+              nextPrev = prev.filter((run) => !drop.has(run.id));
+            }
+          } catch (lookupError) {
+            console.error("Failed to refresh pending runs:", lookupError);
+          }
         }
+        const next = mergeRuns(incoming, nextPrev, since);
+        if (!initialSyncDone || !silent) {
+          for (const run of next) rememberBuildOutcome(run);
+        } else {
+          notifyCompletedTransitions(prev, next);
+        }
+        initialSyncDone = true;
+        enableLiveBuildSounds();
         publishRuns(next);
         setError(null);
         if (!silent) {

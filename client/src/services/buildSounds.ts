@@ -5,7 +5,7 @@ import { statusTone } from "../utils/runStatus";
 
 const STORAGE_KEY = "mygh:played-build-sounds";
 const MAX_PLAYED = 200;
-const MAX_SOUND_AGE_MS = 2 * 60 * 1000;
+const MAX_SOUND_AGE_MS = 4 * 60 * 60 * 1000;
 
 type OutcomeInput = {
   id?: number | string;
@@ -17,7 +17,16 @@ type OutcomeInput = {
   updatedAt?: number | string;
   completed_at?: string;
   completedAt?: number | string;
+  created_at?: string;
+  createdAt?: number | string;
 };
+
+let liveSounds = false;
+
+/** After first load/hydrate, allow sounds for freshly finished runs. */
+export function enableLiveBuildSounds() {
+  liveSounds = true;
+}
 
 function loadPlayed(): string[] {
   try {
@@ -68,10 +77,12 @@ export function previewBuildSound(outcome: "success" | "failure") {
 
 function outcomeTimestampMs(input: OutcomeInput): number | null {
   const raw =
+    input.completed_at ??
+    input.completedAt ??
     input.updated_at ??
     input.updatedAt ??
-    input.completed_at ??
-    input.completedAt;
+    input.created_at ??
+    input.createdAt;
   if (raw == null || raw === "") return null;
   const ms = typeof raw === "number" ? raw : Date.parse(String(raw));
   return Number.isFinite(ms) ? ms : null;
@@ -110,6 +121,9 @@ export function playBuildOutcome(input: OutcomeInput) {
 
   const completedAt = outcomeTimestampMs(input);
   if (completedAt != null && Date.now() - completedAt > MAX_SOUND_AGE_MS) {
+    return;
+  }
+  if (completedAt == null && !liveSounds) {
     return;
   }
 

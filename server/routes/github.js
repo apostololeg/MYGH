@@ -3,6 +3,7 @@ import express from "express";
 import {
   createGithubClient,
   fetchLatestRuns,
+  fetchRunsByIds,
   listReposWithLatestRuns,
   listUserOrgs,
   parseOwners,
@@ -59,6 +60,18 @@ router.get("/runs", async (req, res) => {
       { since, before },
     );
     res.json({ runs });
+  } catch (error) {
+    console.error("GitHub API error:", error.message);
+    res.status(500).json({ error: "Failed to fetch workflow runs" });
+  }
+});
+
+router.post("/runs/lookup", async (req, res) => {
+  try {
+    const github = createGithubClient(req.session.user.token);
+    const refs = Array.isArray(req.body?.refs) ? req.body.refs : [];
+    const { runs, notFound } = await fetchRunsByIds(github, refs);
+    res.json({ runs, notFound });
   } catch (error) {
     console.error("GitHub API error:", error.message);
     res.status(500).json({ error: "Failed to fetch workflow runs" });

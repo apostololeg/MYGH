@@ -93,6 +93,24 @@ export async function fetchLatestRuns(opts?: {
   return runs;
 }
 
+export async function lookupWorkflowRuns(
+  refs: { id: number; repo: string }[],
+): Promise<{ runs: WorkflowRun[]; notFound: number[] }> {
+  const response = await fetch("/api/github/runs/lookup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refs }),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to look up workflow runs");
+  }
+  const { runs, notFound } = await response.json();
+  return {
+    runs: Array.isArray(runs) ? runs : [],
+    notFound: Array.isArray(notFound) ? notFound : [],
+  };
+}
+
 export async function fetchWorkflows(
   owner: string,
   repo: string,

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.10](https://github.com/apostololeg/MYGH/compare/v1.3.9...v1.3.10) (2026-10-28)
+
+
+### Features
+
+* **settings:** show app version in settings footer ([#3](https://github.com/apostololeg/MYGH/issues/3)) ([7c6e3e4](https://github.com/apostololeg/MYGH/commit/7c6e3e482ab6d3ade9db902092451058f2344dfb))
+
+
+### Bug Fixes
+
+* **runs:** show re-runs that are in progress in the Actions feed ([#4](https://github.com/apostololeg/MYGH/issues/4)) ([02b2882](https://github.com/apostololeg/MYGH/commit/02b2882ec5660cd6afd95ac5b76e32640a981ccb))
+
 ### [1.3.9](https://github.com/apostololeg/MYGH/compare/v1.3.8...v1.3.9) (2026-10-28)
 
 ### [1.3.8](https://github.com/apostololeg/MYGH/compare/v1.3.7...v1.3.8) (2026-10-24)

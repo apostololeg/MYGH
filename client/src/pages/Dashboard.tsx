@@ -24,6 +24,7 @@ function PanelScroll({ children }: { children: React.ReactNode }) {
       y
       autoHide
       fadeSize="m"
+      offset={{ y: { before: 10, after: 10 } }}
       className={S.dashboardTabScroll}
       innerClassName={S.dashboardTabScrollInner}
     >

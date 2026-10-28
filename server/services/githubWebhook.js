@@ -45,6 +45,8 @@ function handleWorkflowRunEvent(payload) {
     workflowId,
     workflowName: name,
     runId: id,
+    runAttempt: workflow_run.run_attempt,
+    runStartedAt: workflow_run.run_started_at,
     status,
     conclusion,
     url: workflow_run.html_url,

@@ -503,6 +503,7 @@ function toRunSummary(run) {
     created_at: run.created_at || run.createdAt,
     updated_at: run.updated_at || run.updatedAt,
     run_started_at: run.run_started_at || run.runStartedAt,
+    run_attempt: run.run_attempt ?? run.runAttempt,
     head_branch: run.head_branch || run.headBranch,
   };
 }

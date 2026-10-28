@@ -608,6 +608,9 @@ export default function RunsFeed() {
           {visibleGroups.map((group) => (
             <section key={group.days} className={S.dayGroup}>
               <H3>
+                <div
+                  className={cn(S.dayGroupSeparator, S.dayGroupSeparatorLeft)}
+                />
                 <span>{group.heading}</span>
                 <div className={S.dayGroupSeparator} />
               </H3>

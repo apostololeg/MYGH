@@ -81,6 +81,7 @@ export default function Settings() {
             onChange={setVolume}
           />
         </div>
+        <footer className={S.footer}>v{process.env.APP_VERSION}</footer>
       </main>
     </div>
   );

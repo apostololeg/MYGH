@@ -1,5 +1,5 @@
 import React from "react";
-import { Chip } from "@homecode/ui";
+import { Chip, TextShimmer } from "@homecode/ui";
 
 import {
   RunStatusFields,
@@ -16,10 +16,18 @@ type Props = {
 
 export default function RunStatusBadge({ run }: Props) {
   const tone = statusTone(run);
+  const label = statusLabel(run);
+  const inProgress = run.status === "in_progress";
 
   return (
     <Chip size="s" className={cn(S.runStatusBadge, S[tone])}>
-      {statusLabel(run)}
+      {inProgress ? (
+        <TextShimmer as="span" className={S.shimmer}>
+          {label}
+        </TextShimmer>
+      ) : (
+        label
+      )}
     </Chip>
   );
 }

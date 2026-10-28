@@ -10,6 +10,8 @@ const MAX_SOUND_AGE_MS = 4 * 60 * 60 * 1000;
 type OutcomeInput = {
   id?: number | string;
   runId?: number | string;
+  run_attempt?: number;
+  runAttempt?: number;
   event?: string;
   status?: string;
   conclusion?: string | null;
@@ -105,7 +107,10 @@ function outcomeKey(input: OutcomeInput): string | null {
           : null;
 
   if (outcome !== "success" && outcome !== "failure") return null;
-  return `${runId}:${outcome}`;
+  const attempt = input.runAttempt ?? input.run_attempt;
+  return attempt != null && attempt > 1
+    ? `${runId}:${attempt}:${outcome}`
+    : `${runId}:${outcome}`;
 }
 
 /** Mark a completed/failed run as already seen so reload/hydrate cannot replay it. */

@@ -43,6 +43,8 @@ let initialSyncDone = false;
 export type WorkflowRunNotice = {
   id?: number;
   runId?: number;
+  runAttempt?: number;
+  runStartedAt?: string;
   event?: string;
   status?: string;
   conclusion?: string | null;
@@ -189,11 +191,17 @@ function patchRunsFromNotice(
   const existing = prev.find((run) => run.id === runId);
   const nextStatus = status || existing?.status;
 
+  const attempt = {
+    ...(notice.runAttempt != null ? { run_attempt: notice.runAttempt } : {}),
+    ...(notice.runStartedAt ? { run_started_at: notice.runStartedAt } : {}),
+  };
+
   if (
     existing &&
     nextStatus &&
     !isPendingRun(existing) &&
-    isPendingRun({ status: nextStatus, conclusion })
+    isPendingRun({ status: nextStatus, conclusion }) &&
+    !isLaterAttempt(existing, attempt)
   ) {
     return prev;
   }
@@ -203,6 +211,7 @@ function patchRunsFromNotice(
       [
         {
           ...existing,
+          ...attempt,
           ...(status ? { status } : {}),
           conclusion,
           updated_at: noticeTimestamp(notice.updatedAt, now),
@@ -226,9 +235,28 @@ function patchRunsFromNotice(
           notice.owner && notice.repo ? `${notice.owner}/${notice.repo}` : "",
         created_at: noticeTimestamp(notice.createdAt, now),
         updated_at: noticeTimestamp(notice.updatedAt, now),
+        ...attempt,
       },
     ],
     prev,
+  );
+}
+
+// A re-run keeps the run id, so a finished run going back to in progress is
+// only stale data when it is not a newer attempt of that run.
+function isLaterAttempt(
+  prev: WorkflowRun,
+  next: Pick<WorkflowRun, "run_attempt" | "run_started_at">,
+) {
+  if (prev.run_attempt != null && next.run_attempt != null) {
+    return next.run_attempt > prev.run_attempt;
+  }
+  const prevStart = Date.parse(prev.run_started_at || "");
+  const nextStart = Date.parse(next.run_started_at || "");
+  return (
+    Number.isFinite(prevStart) &&
+    Number.isFinite(nextStart) &&
+    nextStart > prevStart
   );
 }
 
@@ -317,7 +345,14 @@ function mergeRuns(
 
   for (const run of incoming) {
     const prev = byId.get(run.id);
-    if (prev && !isPendingRun(prev) && isPendingRun(run)) continue;
+    if (
+      prev &&
+      !isPendingRun(prev) &&
+      isPendingRun(run) &&
+      !isLaterAttempt(prev, run)
+    ) {
+      continue;
+    }
     byId.set(run.id, run);
   }
 

@@ -51,6 +51,7 @@ export interface WorkflowRun {
   created_at: string;
   updated_at: string;
   run_started_at?: string;
+  run_attempt?: number;
   head_branch?: string;
 }
 

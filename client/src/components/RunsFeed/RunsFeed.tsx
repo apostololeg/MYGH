@@ -378,6 +378,10 @@ function RunCard({ run }: { run: WorkflowRun }) {
     startedAt,
     pending ? Date.now() : run.updated_at,
   );
+  const repo = run.repo ?? "";
+  const slash = repo.indexOf("/");
+  const repoOwner = slash === -1 ? "" : repo.slice(0, slash);
+  const repoName = repo.slice(slash + 1);
 
   return (
     <LinkCard
@@ -387,7 +391,10 @@ function RunCard({ run }: { run: WorkflowRun }) {
       onClick={() => window.statsSDK?.report("run_open")}
     >
       <div className={S.runCardTop}>
-        <span className={S.runRepo}>{run.repo}</span>
+        <span className={S.runRepo}>
+          {repoOwner && `${repoOwner}/`}
+          <span className={S.runRepoName}>{repoName}</span>
+        </span>
         <RunStatusBadge run={run} />
       </div>
       <div className={S.runTitle}>{run.display_title || run.name}</div>

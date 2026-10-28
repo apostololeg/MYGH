@@ -11,6 +11,7 @@ import webpack from "webpack";
 dotenv.config();
 const require = createRequire(import.meta.url);
 const uiSrc = path.resolve(paths.root, "../ui/src");
+const { version } = require("./package.json");
 
 export default (_env, argv) => {
   const isDev = argv.mode === "development";
@@ -177,6 +178,7 @@ export default (_env, argv) => {
         "process.env.VAPID_PUBLIC_KEY": JSON.stringify(
           process.env.VAPID_PUBLIC_KEY || "",
         ),
+        "process.env.APP_VERSION": JSON.stringify(version),
         "process.env.DEV_API_HOST": JSON.stringify(
           isDev ? "localhost:3014" : "",
         ),

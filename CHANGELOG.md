@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.15](https://github.com/apostololeg/MYGH/compare/v1.3.14...v1.3.15) (2026-11-03)
+
+
+### Bug Fixes
+
+* **notifications:** show build notification together with its sound ([#11](https://github.com/apostololeg/MYGH/issues/11)) ([0052779](https://github.com/apostololeg/MYGH/commit/0052779c2a5507af7e7eff69c287a4492f0873da))
+
 ### [1.3.14](https://github.com/apostololeg/MYGH/compare/v1.3.13...v1.3.14) (2026-11-03)
 
 

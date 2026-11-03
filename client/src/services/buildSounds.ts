@@ -1,7 +1,8 @@
 import failedUrl from "../assets/sounds/failed.mp3";
+import startedUrl from "../assets/sounds/started.mp3";
 import succeedUrl from "../assets/sounds/succeed.mp3";
 import { getSoundSettings } from "../stores/soundSettings";
-import { statusTone } from "../utils/runStatus";
+import { isPendingRun, statusTone } from "../utils/runStatus";
 
 const STORAGE_KEY = "mygh:played-build-sounds";
 const MAX_PLAYED = 200;
@@ -23,9 +24,17 @@ type OutcomeInput = {
   createdAt?: number | string;
 };
 
+export type BuildSoundKind = "start" | "success" | "failure";
+
+const SOUND_URLS: Record<BuildSoundKind, string> = {
+  start: startedUrl,
+  success: succeedUrl,
+  failure: failedUrl,
+};
+
 let liveSounds = false;
 
-/** After first load/hydrate, allow sounds for freshly finished runs. */
+/** After first load/hydrate, allow sounds for freshly started/finished runs. */
 export function enableLiveBuildSounds() {
   liveSounds = true;
 }
@@ -73,8 +82,8 @@ function playUrl(url: string) {
   });
 }
 
-export function previewBuildSound(outcome: "success" | "failure") {
-  playUrl(outcome === "success" ? succeedUrl : failedUrl);
+export function previewBuildSound(kind: BuildSoundKind) {
+  playUrl(SOUND_URLS[kind]);
 }
 
 function outcomeTimestampMs(input: OutcomeInput): number | null {
@@ -94,26 +103,34 @@ function outcomeKey(input: OutcomeInput): string | null {
   const runId = input.runId ?? input.id;
   if (runId == null) return null;
 
-  const outcome =
-    input.event === "completed"
-      ? "success"
-      : input.event === "failed"
-        ? "failure"
-        : input.status
-          ? statusTone({
-              status: input.status,
-              conclusion: input.conclusion ?? null,
-            })
-          : null;
-
-  if (outcome !== "success" && outcome !== "failure") return null;
-  const attempt = input.runAttempt ?? input.run_attempt;
-  return attempt != null && attempt > 1
-    ? `${runId}:${attempt}:${outcome}`
-    : `${runId}:${outcome}`;
+  const kind = outcomeKind(input);
+  if (!kind) return null;
+  return `${attemptKey(input, runId)}:${kind}`;
 }
 
-/** Mark a completed/failed run as already seen so reload/hydrate cannot replay it. */
+function attemptKey(input: OutcomeInput, runId: number | string): string {
+  const attempt = input.runAttempt ?? input.run_attempt;
+  return attempt != null && attempt > 1 ? `${runId}:${attempt}` : `${runId}`;
+}
+
+function outcomeKind(input: OutcomeInput): BuildSoundKind | null {
+  if (input.event === "started") return "start";
+  if (input.event === "completed") return "success";
+  if (input.event === "failed") return "failure";
+  if (!input.status) return null;
+  const run = { status: input.status, conclusion: input.conclusion ?? null };
+  if (isPendingRun(run)) return "start";
+  const tone = statusTone(run);
+  return tone === "success" || tone === "failure" ? tone : null;
+}
+
+/** True once this run attempt's finish has been seen (a late "started" must not play). */
+function isFinished(key: string): boolean {
+  const base = key.slice(0, key.lastIndexOf(":"));
+  return played.has(`${base}:success`) || played.has(`${base}:failure`);
+}
+
+/** Mark a run's current state (started/completed/failed) as already seen so reload/hydrate cannot replay it. */
 export function rememberBuildOutcome(input: OutcomeInput) {
   const key = outcomeKey(input);
   if (key) markPlayed(key);
@@ -122,6 +139,8 @@ export function rememberBuildOutcome(input: OutcomeInput) {
 export function playBuildOutcome(input: OutcomeInput) {
   const key = outcomeKey(input);
   if (!key) return;
+  const kind = key.slice(key.lastIndexOf(":") + 1) as BuildSoundKind;
+  if (kind === "start" && isFinished(key)) return;
   if (!markPlayed(key)) return;
 
   const completedAt = outcomeTimestampMs(input);
@@ -133,11 +152,11 @@ export function playBuildOutcome(input: OutcomeInput) {
   }
 
   const settings = getSoundSettings();
-  const outcome = key.endsWith(":failure") ? "failure" : "success";
-  if (outcome === "success" && settings.playSuccessSound) {
-    playUrl(succeedUrl);
-  }
-  if (outcome === "failure" && settings.playFailureSound) {
-    playUrl(failedUrl);
-  }
+  const enabled =
+    kind === "start"
+      ? settings.playStartSound
+      : kind === "success"
+        ? settings.playSuccessSound
+        : settings.playFailureSound;
+  if (enabled) playUrl(SOUND_URLS[kind]);
 }

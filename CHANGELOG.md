@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.14](https://github.com/apostololeg/MYGH/compare/v1.3.13...v1.3.14) (2026-11-03)
+
+
+### Features
+
+* **sounds:** let users choose custom build sounds ([#9](https://github.com/apostololeg/MYGH/issues/9)) ([ed5926d](https://github.com/apostololeg/MYGH/commit/ed5926d8195ae7e48b26f193225d3e946bc027a8))
+
+
+### Bug Fixes
+
+* **orgs:** link to GitHub org access grant page for hidden orgs ([#10](https://github.com/apostololeg/MYGH/issues/10)) ([bd847f5](https://github.com/apostololeg/MYGH/commit/bd847f52f8c19c8ad0791faa417ac993815705aa))
+
 ### [1.3.13](https://github.com/apostololeg/MYGH/compare/v1.3.12...v1.3.13) (2026-11-03)
 
 

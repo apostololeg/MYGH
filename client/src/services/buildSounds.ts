@@ -3,6 +3,7 @@ import startedUrl from "../assets/sounds/started.mp3";
 import succeedUrl from "../assets/sounds/succeed.mp3";
 import { getSoundSettings } from "../stores/soundSettings";
 import { getCustomSoundUrl } from "./customSounds";
+import { showBuildNotification } from "./buildNotifications";
 import { isPendingRun, statusTone } from "../utils/runStatus";
 
 const STORAGE_KEY = "mygh:played-build-sounds";
@@ -23,6 +24,8 @@ type OutcomeInput = {
   completedAt?: number | string;
   created_at?: string;
   createdAt?: number | string;
+  /** Set by the service worker: the push notification is already on screen. */
+  pushed?: boolean;
 };
 
 export type BuildSoundKind = "start" | "success" | "failure";
@@ -163,5 +166,7 @@ export function playBuildOutcome(input: OutcomeInput) {
       : kind === "success"
         ? settings.playSuccessSound
         : settings.playFailureSound;
+  // Sound and notification fire together, so they reach the user in sync.
   if (enabled) playUrl(soundUrl(kind));
+  if (!input.pushed) showBuildNotification(kind, input);
 }

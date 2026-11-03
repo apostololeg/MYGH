@@ -83,6 +83,8 @@ self.addEventListener("push", (event) => {
     badge: absoluteUrl(data.badge || "/icon-192.png"),
     data: notice || {},
     tag: `workflow-${notice?.runId || Date.now()}`,
+    // Same tag per run: a finish must still alert, not silently replace "started".
+    renotify: true,
     requireInteraction: false,
   };
 
@@ -90,7 +92,8 @@ self.addEventListener("push", (event) => {
     Promise.all([
       saveNotice(notice),
       self.registration.showNotification(title, options),
-      notice ? postToClients(notice) : Promise.resolve(),
+      // `pushed` tells the page this notification is already shown, so it only plays the sound.
+      notice ? postToClients({ ...notice, pushed: true }) : Promise.resolve(),
     ]),
   );
 });

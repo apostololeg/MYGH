@@ -18,6 +18,7 @@ export default function OrgPicker() {
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [hasOrgScope, setHasOrgScope] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [oauthClientId, setOauthClientId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,6 +29,7 @@ export default function OrgPicker() {
         if (cancelled) return;
         setOrgs(data.orgs);
         setHasOrgScope(data.hasOrgScope && !data.orgAccessError);
+        setOauthClientId(data.oauthClientId ?? null);
       } catch (error) {
         console.error("Failed to load organizations:", error);
         if (!cancelled) {
@@ -47,6 +49,11 @@ export default function OrgPicker() {
   }, []);
 
   const needsReauth = !loading && !hasOrgScope && orgs.length === 0;
+  // GitHub hides orgs with OAuth app access restrictions until an owner
+  // approves the app, so point users at the grant/request page.
+  const orgAccessUrl = oauthClientId
+    ? `https://github.com/settings/connections/applications/${oauthClientId}`
+    : "https://github.com/settings/applications";
 
   return (
     <section className={S.orgPicker}>
@@ -92,6 +99,16 @@ export default function OrgPicker() {
 
       {!loading && hasOrgScope && orgs.length === 0 && (
         <AssistiveText>No organizations found for this account.</AssistiveText>
+      )}
+
+      {!loading && !needsReauth && (
+        <AssistiveText>
+          Missing an organization? It may restrict third-party apps.{" "}
+          <a href={orgAccessUrl} target="_blank" rel="noopener noreferrer">
+            Grant or request MYGH access on GitHub
+          </a>
+          , then reload.
+        </AssistiveText>
       )}
     </section>
   );

@@ -29,6 +29,7 @@ export interface OrgsResponse {
   scopes: string;
   hasOrgScope: boolean;
   orgAccessError?: string;
+  oauthClientId?: string | null;
 }
 
 export interface Workflow {

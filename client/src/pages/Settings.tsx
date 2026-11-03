@@ -5,7 +5,7 @@ import { Play } from "lucide-react";
 import PushNotifications from "../components/PushNotifications/PushNotifications";
 import S from "./Settings.styl";
 import cn from "classnames";
-import { previewBuildSound } from "../services/buildSounds";
+import { type BuildSoundKind, previewBuildSound } from "../services/buildSounds";
 import shared from "../styles/shared.styl";
 import { useSoundSettings } from "../stores/soundSettings";
 
@@ -18,7 +18,7 @@ function SoundRow({
   label: string;
   checked: boolean;
   onToggle: () => void;
-  outcome: "success" | "failure";
+  outcome: BuildSoundKind;
 }) {
   return (
     <div className={S.soundRow}>
@@ -39,9 +39,11 @@ function SoundRow({
 
 export default function Settings() {
   const {
+    playStartSound,
     playSuccessSound,
     playFailureSound,
     volume,
+    setPlayStartSound,
     setPlaySuccessSound,
     setPlayFailureSound,
     setVolume,
@@ -57,6 +59,12 @@ export default function Settings() {
         <PushNotifications />
         <H2 anchor={false}>Sounds</H2>
         <div className={S.soundToggles}>
+          <SoundRow
+            label="Play build started sound"
+            checked={playStartSound}
+            onToggle={() => setPlayStartSound(!playStartSound)}
+            outcome="start"
+          />
           <SoundRow
             label="Play successful build sound"
             checked={playSuccessSound}

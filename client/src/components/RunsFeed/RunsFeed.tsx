@@ -316,11 +316,16 @@ function groupRunsByDay(runs: WorkflowRun[]): DayGroup[] {
   return [...groups.values()].sort((a, b) => a.days - b.days);
 }
 
-function notifyCompletedTransitions(prev: WorkflowRun[], next: WorkflowRun[]) {
+function notifyRunTransitions(prev: WorkflowRun[], next: WorkflowRun[]) {
   const prevById = new Map(prev.map((run) => [run.id, run]));
   for (const run of next) {
     const old = prevById.get(run.id);
-    if (!old || !isPendingRun(old) || isPendingRun(run)) continue;
+    if (isPendingRun(run)) {
+      // New run, or a re-run of a finished one: it just started.
+      if (!old || !isPendingRun(old)) playBuildOutcome(run);
+      continue;
+    }
+    if (!old || !isPendingRun(old)) continue;
     const tone = statusTone(run);
     if (tone === "success" || tone === "failure") {
       playBuildOutcome(run);
@@ -514,7 +519,7 @@ export default function RunsFeed() {
         if (!initialSyncDone || !silent) {
           for (const run of next) rememberBuildOutcome(run);
         } else {
-          notifyCompletedTransitions(prev, next);
+          notifyRunTransitions(prev, next);
         }
         initialSyncDone = true;
         enableLiveBuildSounds();

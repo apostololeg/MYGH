@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 const STORAGE_KEY = "mygh:sound-settings";
 
 export type SoundSettings = {
+  playStartSound: boolean;
   playSuccessSound: boolean;
   playFailureSound: boolean;
   /** Playback gain, 0–1. */
@@ -10,6 +11,7 @@ export type SoundSettings = {
 };
 
 const DEFAULTS: SoundSettings = {
+  playStartSound: true,
   playSuccessSound: true,
   playFailureSound: true,
   volume: 1,
@@ -32,6 +34,7 @@ function load(): SoundSettings {
     }
     const parsed = JSON.parse(raw);
     return {
+      playStartSound: parsed.playStartSound !== false,
       playSuccessSound: parsed.playSuccessSound !== false,
       playFailureSound: parsed.playFailureSound !== false,
       volume: clampVolume(parsed.volume),
@@ -62,6 +65,10 @@ export function useSoundSettings() {
     };
   }, []);
 
+  const setPlayStartSound = useCallback((playStartSound: boolean) => {
+    persist({ ...state, playStartSound });
+  }, []);
+
   const setPlaySuccessSound = useCallback((playSuccessSound: boolean) => {
     persist({ ...state, playSuccessSound });
   }, []);
@@ -75,9 +82,11 @@ export function useSoundSettings() {
   }, []);
 
   return {
+    playStartSound: state.playStartSound,
     playSuccessSound: state.playSuccessSound,
     playFailureSound: state.playFailureSound,
     volume: state.volume,
+    setPlayStartSound,
     setPlaySuccessSound,
     setPlayFailureSound,
     setVolume,

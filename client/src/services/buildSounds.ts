@@ -2,6 +2,7 @@ import failedUrl from "../assets/sounds/failed.mp3";
 import startedUrl from "../assets/sounds/started.mp3";
 import succeedUrl from "../assets/sounds/succeed.mp3";
 import { getSoundSettings } from "../stores/soundSettings";
+import { getCustomSoundUrl } from "./customSounds";
 import { isPendingRun, statusTone } from "../utils/runStatus";
 
 const STORAGE_KEY = "mygh:played-build-sounds";
@@ -82,8 +83,12 @@ function playUrl(url: string) {
   });
 }
 
+function soundUrl(kind: BuildSoundKind): string {
+  return getCustomSoundUrl(kind) ?? SOUND_URLS[kind];
+}
+
 export function previewBuildSound(kind: BuildSoundKind) {
-  playUrl(SOUND_URLS[kind]);
+  playUrl(soundUrl(kind));
 }
 
 function outcomeTimestampMs(input: OutcomeInput): number | null {
@@ -158,5 +163,5 @@ export function playBuildOutcome(input: OutcomeInput) {
       : kind === "success"
         ? settings.playSuccessSound
         : settings.playFailureSound;
-  if (enabled) playUrl(SOUND_URLS[kind]);
+  if (enabled) playUrl(soundUrl(kind));
 }

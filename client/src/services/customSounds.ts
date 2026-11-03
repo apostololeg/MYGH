@@ -116,7 +116,7 @@ export function validateSoundFile(file: File): Promise<void> {
     audio.preload = "metadata";
     audio.onloadedmetadata = () => done();
     audio.onerror = () =>
-      done(new Error("This browser can't play that file. Try an mp3."));
+      done(new Error("This browser can't play that file. Try mp3, wav, ogg or m4a."));
     audio.src = url;
   });
 }

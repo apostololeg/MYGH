@@ -3,6 +3,7 @@ import {
   Button,
   CardDescription,
   DateTime,
+  Gap,
   GridLayout,
   H3,
   LinkCard,
@@ -13,19 +14,19 @@ import {
   fetchLatestRuns,
   lookupWorkflowRuns,
 } from "../../services/github";
-
-import LoadingState from "../LoadingState";
-import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
-import S from "./RunsFeed.styl";
-import { cn } from "../../utils/cn";
-import { isPendingRun, statusTone } from "../../utils/runStatus";
-import shared from "../../styles/shared.styl";
 import {
   enableLiveBuildSounds,
   playBuildOutcome,
   rememberBuildOutcome,
 } from "../../services/buildSounds";
+import { isPendingRun, statusTone } from "../../utils/runStatus";
+
+import LoadingState from "../LoadingState";
+import RunStatusBadge from "../RunStatusBadge/RunStatusBadge";
+import S from "./RunsFeed.styl";
+import { cn } from "../../utils/cn";
 import { setPushNoticeHandler } from "../../services/pushInbox";
+import shared from "../../styles/shared.styl";
 import { useSubscriptions } from "../../stores/subscriptions";
 
 const POLL_MS = 45_000;
@@ -433,13 +434,13 @@ function RunCard({ run }: { run: WorkflowRun }) {
         <RunStatusBadge run={run} />
       </div>
       <div className={S.runTitle}>{run.display_title || run.name}</div>
-      <CardDescription>
+      <CardDescription className={S.runCardDescription}>
         <b>
           {run.display_title &&
-            run.name !== run.display_title &&
-            `${run.name} · `}
-          {run.head_branch && `${run.head_branch} · `}
+            run.name !== run.display_title && run.name}
+          {run.head_branch && ` · ${run.head_branch}`}
         </b>
+        <Gap/>
         {pending && duration}
         {!pending && isToday && (
           <>

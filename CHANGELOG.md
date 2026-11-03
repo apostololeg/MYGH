@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.13](https://github.com/apostololeg/MYGH/compare/v1.3.12...v1.3.13) (2026-11-03)
+
+
+### Features
+
+* **sounds:** play a sound when a build starts ([#8](https://github.com/apostololeg/MYGH/issues/8)) ([e87d5b4](https://github.com/apostololeg/MYGH/commit/e87d5b4dde15c5997c656797876bbeeb5394331c))
+
 ### [1.3.12](https://github.com/apostololeg/MYGH/compare/v1.3.11...v1.3.12) (2026-11-03)
 
 

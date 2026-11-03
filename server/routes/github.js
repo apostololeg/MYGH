@@ -23,7 +23,7 @@ router.get("/orgs", async (req, res) => {
   try {
     const github = createGithubClient(req.session.user.token);
     const result = await listUserOrgs(github);
-    res.json(result);
+    res.json({ ...result, oauthClientId: process.env.GITHUB_CLIENT_ID || null });
   } catch (error) {
     console.error("GitHub API error:", error.message);
     res.status(500).json({ error: "Failed to fetch organizations" });

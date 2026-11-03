@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.12](https://github.com/apostololeg/MYGH/compare/v1.3.11...v1.3.12) (2026-11-03)
+
+
+### Features
+
+* Action footer - date/time layout ([f0a532e](https://github.com/apostololeg/MYGH/commit/f0a532e7449daf95af8b67bc845c11b3d4b09e06))
+
 ### [1.3.11](https://github.com/apostololeg/MYGH/compare/v1.3.10...v1.3.11) (2026-10-28)
 
 ### [1.3.10](https://github.com/apostololeg/MYGH/compare/v1.3.9...v1.3.10) (2026-10-28)

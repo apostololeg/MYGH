@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.16](https://github.com/apostololeg/MYGH/compare/v1.3.15...v1.3.16) (2026-11-09)
+
+
+### Features
+
+* **runs:** shimmer elapsed time on in-progress runs ([#12](https://github.com/apostololeg/MYGH/issues/12)) ([b7e5735](https://github.com/apostololeg/MYGH/commit/b7e573513d3a891a70942cb91ef14ce5b289edd9))
+
+
+### Bug Fixes
+
+* **notifications:** deliver push when the app is closed ([#13](https://github.com/apostololeg/MYGH/issues/13)) ([85817be](https://github.com/apostololeg/MYGH/commit/85817beb94d41821ce2dc545dbc8ef665a8149c3))
+
 ### [1.3.15](https://github.com/apostololeg/MYGH/compare/v1.3.14...v1.3.15) (2026-11-03)
 
 

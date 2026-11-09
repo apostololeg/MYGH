@@ -1,3 +1,5 @@
+import { websocketService } from "./websocket";
+
 export interface PushSubscription {
   endpoint: string;
   keys: {
@@ -49,12 +51,12 @@ class PushNotificationService {
           !this.applicationServerKeysMatch(existingSubscription, vapidPublicKey)
         ) {
           await existingSubscription.unsubscribe();
-          this.subscription = null;
+          this.setSubscription(null);
           return true;
         }
 
-        this.subscription = this.subscriptionToJSON(existingSubscription);
-        await this.sendSubscriptionToServer(this.subscription);
+        this.setSubscription(this.subscriptionToJSON(existingSubscription));
+        await this.sendSubscriptionToServer(this.subscription!);
       }
 
       return true;
@@ -95,13 +97,13 @@ class PushNotificationService {
 
     try {
       const subscription = await this.subscribePushManager(vapidPublicKey);
-      this.subscription = this.subscriptionToJSON(subscription);
-      await this.sendSubscriptionToServer(this.subscription);
+      this.setSubscription(this.subscriptionToJSON(subscription));
+      await this.sendSubscriptionToServer(this.subscription!);
 
       return this.subscription;
     } catch (error) {
       console.error("Failed to subscribe to push notifications:", error);
-      this.subscription = null;
+      this.setSubscription(null);
       return null;
     }
   }
@@ -114,13 +116,17 @@ class PushNotificationService {
     try {
       const subscription =
         await this.registration.pushManager.getSubscription();
+      const endpoint = subscription?.endpoint ?? this.subscription?.endpoint;
       if (subscription) {
         await subscription.unsubscribe();
       }
 
-      this.subscription = null;
+      this.setSubscription(null);
+      // Only this browser: other browsers keep their notifications.
       await fetch("/api/push/subscription", {
         method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint }),
       });
 
       return true;
@@ -129,6 +135,11 @@ class PushNotificationService {
     }
 
     return false;
+  }
+
+  private setSubscription(subscription: PushSubscription | null) {
+    this.subscription = subscription;
+    websocketService.setPushEndpoint(subscription?.endpoint ?? null);
   }
 
   private async subscribePushManager(

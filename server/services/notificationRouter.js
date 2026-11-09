@@ -1,32 +1,30 @@
-import { getWebSocketConnections } from '../websocket.js';
-import { sendPushNotification } from './pushNotification.js';
+import { getUserSockets } from "../websocket.js";
+import { sendPushNotification } from "./pushNotification.js";
 
+/**
+ * Deliver a build event to each user: over WebSocket to every open tab, and
+ * by Web Push to the user's most recently active browser unless that browser
+ * has the app open. Before, any one open socket (another device, or a dead
+ * connection the server had not noticed) suppressed push entirely.
+ */
 export function notifyUsers(userIds, notification) {
-  const wsConnections = getWebSocketConnections();
-  const usersWithWebSocket = new Set();
-  const usersNeedingPush = [];
+  const payload = JSON.stringify(notification);
 
   for (const userId of userIds) {
-    const ws = wsConnections.get(userId.toString());
-    
-    if (ws && ws.readyState === 1) {
+    const handled = new Set();
+
+    for (const ws of getUserSockets(userId)) {
       try {
-        ws.send(JSON.stringify(notification));
-        usersWithWebSocket.add(userId.toString());
+        ws.send(payload);
+        if (ws.pushEndpoint) handled.add(ws.pushEndpoint);
       } catch (error) {
-        console.error(`Failed to send WebSocket notification to user ${userId}:`, error);
+        console.error(
+          `Failed to send WebSocket notification to user ${userId}:`,
+          error,
+        );
       }
     }
 
-    if (!usersWithWebSocket.has(userId.toString())) {
-      usersNeedingPush.push(userId);
-    }
-  }
-
-  if (usersNeedingPush.length > 0) {
-    for (const userId of usersNeedingPush) {
-      sendPushNotification(userId, notification);
-    }
+    void sendPushNotification(userId, notification, handled);
   }
 }
-

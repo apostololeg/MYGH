@@ -3,9 +3,9 @@ import { sendPushNotification } from "./pushNotification.js";
 
 /**
  * Deliver a build event to each user: over WebSocket to every open tab, and
- * by Web Push to every browser with notifications enabled that has no open
- * tab. Before, any one open socket (another device, or a dead connection the
- * server had not noticed) suppressed push for the user everywhere.
+ * by Web Push to the user's most recently active browser unless that browser
+ * has the app open. Before, any one open socket (another device, or a dead
+ * connection the server had not noticed) suppressed push entirely.
  */
 export function notifyUsers(userIds, notification) {
   const payload = JSON.stringify(notification);

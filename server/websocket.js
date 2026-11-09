@@ -1,4 +1,5 @@
 import cookie from "cookie";
+import { touchPushSubscription } from "./services/pushNotificationStorage.js";
 
 /** userId -> Set of open sockets (one per tab/device). */
 const connections = new Map();
@@ -91,11 +92,15 @@ export function setupWebSocket(wss, store) {
         if (data.type === "ping") {
           ws.send(JSON.stringify({ type: "pong" }));
         } else if (data.type === "push_endpoint") {
-          // Lets the router skip Web Push for the browser this tab runs in.
+          // Lets the router skip Web Push for the browser this tab runs in,
+          // and makes this browser the one that gets push once it closes.
           ws.pushEndpoint =
             typeof data.endpoint === "string" && data.endpoint
               ? data.endpoint
               : null;
+          if (ws.pushEndpoint && ws.userId) {
+            touchPushSubscription(ws.userId, ws.pushEndpoint);
+          }
         }
       } catch (error) {
         console.error("WebSocket message error:", error);

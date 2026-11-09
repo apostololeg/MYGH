@@ -69,6 +69,18 @@ export function savePushSubscription(userId, subscription) {
   persist();
 }
 
+/** Mark a browser as the user's most recently active one (moves it last). */
+export function touchPushSubscription(userId, endpoint) {
+  const id = toUserId(userId);
+  const list = pushSubscriptions.get(id);
+  if (!list || list.at(-1)?.endpoint === endpoint) return;
+  const item = list.find((sub) => sub.endpoint === endpoint);
+  if (!item) return;
+  pushSubscriptions.set(id, [...list.filter((sub) => sub !== item), item]);
+  persist();
+}
+
+/** The user's subscriptions, least to most recently active. */
 export function getPushSubscriptions(userId) {
   return pushSubscriptions.get(toUserId(userId)) || [];
 }

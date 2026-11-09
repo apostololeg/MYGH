@@ -13,6 +13,23 @@ class WebSocketService {
   private reconnectDelay = 1000;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private closedOnPurpose = false;
+  private pushEndpoint: string | null = null;
+
+  /**
+   * Tell the server which push subscription this browser holds, so while this
+   * tab is open it skips Web Push here but still pushes to other browsers.
+   */
+  setPushEndpoint(endpoint: string | null) {
+    this.pushEndpoint = endpoint;
+    this.sendPushEndpoint();
+  }
+
+  private sendPushEndpoint() {
+    if (this.ws?.readyState !== WebSocket.OPEN) return;
+    this.ws.send(
+      JSON.stringify({ type: "push_endpoint", endpoint: this.pushEndpoint }),
+    );
+  }
 
   connect() {
     if (
@@ -40,6 +57,7 @@ class WebSocketService {
           const message: WebSocketMessage = JSON.parse(event.data);
           if (message.type === "authenticated") {
             this.reconnectAttempts = 0;
+            this.sendPushEndpoint();
           }
           this.handleMessage(message);
         } catch (error) {

@@ -7,6 +7,10 @@ const dataPath = join(
   "../data/pushSubscriptions.json",
 );
 
+// Keep one subscription per browser/device, so opening the app in a second
+// browser no longer takes push away from the first one.
+const MAX_SUBSCRIPTIONS_PER_USER = 10;
+
 function toUserId(userId) {
   return String(userId);
 }
@@ -23,9 +27,12 @@ function loadSubscriptions() {
     }
 
     const map = new Map();
-    for (const [rawId, subscription] of Object.entries(parsed)) {
-      if (!isSubscription(subscription)) continue;
-      map.set(toUserId(rawId), subscription);
+    for (const [rawId, value] of Object.entries(parsed)) {
+      // Older files stored a single subscription object per user.
+      const list = (Array.isArray(value) ? value : [value]).filter(
+        isSubscription,
+      );
+      if (list.length) map.set(toUserId(rawId), list);
     }
     return map;
   } catch {
@@ -37,8 +44,8 @@ const pushSubscriptions = loadSubscriptions();
 
 function persist() {
   const obj = {};
-  for (const [userId, subscription] of pushSubscriptions.entries()) {
-    obj[userId] = subscription;
+  for (const [userId, list] of pushSubscriptions.entries()) {
+    obj[userId] = list;
   }
   mkdirSync(dirname(dataPath), { recursive: true });
   writeFileSync(dataPath, JSON.stringify(obj, null, 2));
@@ -46,16 +53,37 @@ function persist() {
 
 export function savePushSubscription(userId, subscription) {
   if (!isSubscription(subscription)) return;
-  pushSubscriptions.set(toUserId(userId), subscription);
+  const id = toUserId(userId);
+  const clean = {
+    endpoint: subscription.endpoint,
+    keys: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth },
+  };
+  const others = (pushSubscriptions.get(id) || []).filter(
+    (item) => item.endpoint !== clean.endpoint,
+  );
+  // Most recently seen last; drop the oldest when over the cap.
+  pushSubscriptions.set(
+    id,
+    [...others, clean].slice(-MAX_SUBSCRIPTIONS_PER_USER),
+  );
   persist();
 }
 
-export function getPushSubscription(userId) {
-  return pushSubscriptions.get(toUserId(userId)) || null;
+export function getPushSubscriptions(userId) {
+  return pushSubscriptions.get(toUserId(userId)) || [];
 }
 
-export function deletePushSubscription(userId) {
-  const success = pushSubscriptions.delete(toUserId(userId));
-  if (success) persist();
-  return success;
+/** Remove one browser's subscription, or all of the user's when no endpoint is given. */
+export function deletePushSubscription(userId, endpoint) {
+  const id = toUserId(userId);
+  const list = pushSubscriptions.get(id);
+  if (!list) return false;
+
+  const next = endpoint ? list.filter((item) => item.endpoint !== endpoint) : [];
+  if (next.length === list.length) return false;
+
+  if (next.length) pushSubscriptions.set(id, next);
+  else pushSubscriptions.delete(id);
+  persist();
+  return true;
 }

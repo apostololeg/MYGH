@@ -1,7 +1,7 @@
 import express from 'express';
 import {
   savePushSubscription,
-  getPushSubscription,
+  getPushSubscriptions,
 } from '../services/pushNotification.js';
 import { deletePushSubscription } from '../services/pushNotificationStorage.js';
 
@@ -28,15 +28,17 @@ router.post('/subscribe', (req, res) => {
 
 router.get('/subscription', (req, res) => {
   const userId = req.session.user.id;
-  const subscription = getPushSubscription(userId);
-  res.json({ subscription });
+  const subscriptions = getPushSubscriptions(userId);
+  res.json({ subscription: subscriptions.at(-1) || null, subscriptions });
 });
 
 router.delete('/subscription', (req, res) => {
   const userId = req.session.user.id;
-  deletePushSubscription(userId);
+  // Turning push off in one browser must not turn it off in the others.
+  const endpoint =
+    typeof req.body?.endpoint === 'string' ? req.body.endpoint : undefined;
+  deletePushSubscription(userId, endpoint);
   res.json({ success: true });
 });
 
 export default router;
-

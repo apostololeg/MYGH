@@ -1,10 +1,11 @@
 import webpush from "web-push";
 import {
-  getPushSubscription,
+  deletePushSubscription,
+  getPushSubscriptions,
   savePushSubscription as saveSubscription,
 } from "./pushNotificationStorage.js";
 
-export { getPushSubscription };
+export { getPushSubscriptions };
 
 function publicOrigin() {
   const raw = process.env.FRONTEND_URL || process.env.BACKEND_URL || "";
@@ -27,33 +28,51 @@ export function savePushSubscription(userId, subscription) {
   saveSubscription(userId, subscription);
 }
 
-export async function sendPushNotification(userId, notification) {
-  const subscription = getPushSubscription(userId);
+/**
+ * Send Web Push to every browser the user enabled notifications in, except
+ * the ones in `skipEndpoints` (an open tab there already got the WebSocket
+ * message and shows the notification itself).
+ */
+export async function sendPushNotification(
+  userId,
+  notification,
+  skipEndpoints = new Set(),
+) {
+  const targets = getPushSubscriptions(userId).filter(
+    (subscription) => !skipEndpoints.has(subscription.endpoint),
+  );
+  if (targets.length === 0) return;
 
-  if (!subscription) {
-    return;
-  }
+  const payload = JSON.stringify({
+    title: getNotificationTitle(notification),
+    body: getNotificationBody(notification),
+    icon: publicAssetUrl("/icon-192.png"),
+    badge: publicAssetUrl("/icon-192.png"),
+    data: notification,
+  });
 
-  try {
-    await webpush.sendNotification(
-      subscription,
-      JSON.stringify({
-        title: getNotificationTitle(notification),
-        body: getNotificationBody(notification),
-        icon: publicAssetUrl("/icon-192.png"),
-        badge: publicAssetUrl("/icon-192.png"),
-        data: notification,
-      }),
-    );
-  } catch (error) {
-    console.error(`Failed to send push notification to user ${userId}:`, error);
+  await Promise.all(
+    targets.map(async (subscription) => {
+      try {
+        await webpush.sendNotification(subscription, payload, {
+          // Deliver promptly even when the device is idle, and give up on
+          // stale build news instead of showing it hours later.
+          urgency: "high",
+          TTL: 60 * 60,
+        });
+      } catch (error) {
+        console.error(
+          `Failed to send push notification to user ${userId}:`,
+          error.statusCode || "",
+          error.body || error.message,
+        );
 
-    if (error.statusCode === 410 || error.statusCode === 404) {
-      const { deletePushSubscription } =
-        await import("./pushNotificationStorage.js");
-      deletePushSubscription(userId);
-    }
-  }
+        if (error.statusCode === 410 || error.statusCode === 404) {
+          deletePushSubscription(userId, subscription.endpoint);
+        }
+      }
+    }),
+  );
 }
 
 function getNotificationTitle(notification) {

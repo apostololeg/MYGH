@@ -7,6 +7,7 @@ import {
   GridLayout,
   H3,
   LinkCard,
+  TextShimmer,
 } from "@homecode/ui";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -446,7 +447,12 @@ function RunCard({ run }: { run: WorkflowRun }) {
           {run.head_branch && ` · ${run.head_branch}`}
         </b>
         <Gap/>
-        {pending && duration}
+        {pending &&
+          (run.status === "in_progress" ? (
+            <TextShimmer as="span">{duration}</TextShimmer>
+          ) : (
+            duration
+          ))}
         {!pending && isToday && (
           <>
             <DateTime value={startedAt} format="fromNow" />

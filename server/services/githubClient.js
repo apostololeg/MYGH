@@ -147,13 +147,23 @@ export async function listSelectedRepos(github, userLogin, owners) {
   const repos = [];
 
   for (const repo of nested.flat()) {
-    if (repo.archived || repo.size === 0) continue;
+    if (repo.archived || isEmptyRepo(repo)) continue;
     if (seen.has(repo.id)) continue;
     seen.add(repo.id);
     repos.push(repo);
   }
 
   return repos;
+}
+
+// GitHub computes `size` lazily, so a freshly created repo can report 0 for a
+// while after its first pushes. Only treat it as empty if it was never pushed.
+function isEmptyRepo(repo) {
+  if (repo.size !== 0) return false;
+  const created = Date.parse(repo.created_at);
+  const pushed = Date.parse(repo.pushed_at);
+  if (Number.isNaN(created) || Number.isNaN(pushed)) return true;
+  return pushed - created < 60_000;
 }
 
 export async function listReposWithLatestRuns(github, userLogin, owners) {

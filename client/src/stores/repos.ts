@@ -10,6 +10,9 @@ const listeners = new Set<() => void>();
 let cache: ReposCache = load();
 let loading = false;
 const readyKeys = new Set<string>();
+// Owner sets refetched since this page load. The cached list is shown at once,
+// then refreshed in the background so new repos appear without a manual refresh.
+const revalidatedKeys = new Set<string>();
 
 function ownersKey(owners: string[]) {
   return [...owners].sort((a, b) => a.localeCompare(b)).join(",");
@@ -65,6 +68,7 @@ async function fetchAndCache(owners: string[]) {
   if (owners.length === 0) return;
 
   const key = ownersKey(owners);
+  revalidatedKeys.add(key);
   loading = true;
   notify();
 
@@ -98,7 +102,7 @@ export function useRepos(owners: string[]) {
   const cached = hasCached(key);
 
   useEffect(() => {
-    if (owners.length === 0 || hasCached(ownersKey(owners))) return;
+    if (owners.length === 0 || revalidatedKeys.has(ownersKey(owners))) return;
     void fetchAndCache(owners);
   }, [key, owners]);
 

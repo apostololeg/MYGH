@@ -442,9 +442,12 @@ function RunCard({ run }: { run: WorkflowRun }) {
       <div className={S.runTitle}>{run.display_title || run.name}</div>
       <CardDescription className={S.runCardDescription}>
         <b>
-          {run.display_title &&
-            run.name !== run.display_title && run.name}
-          {run.head_branch && ` · ${run.head_branch}`}
+          {[
+            run.display_title && run.name !== run.display_title && run.name,
+            run.head_branch,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </b>
         <Gap/>
         {pending &&
